@@ -242,6 +242,10 @@ input,textarea{font:inherit;color:inherit}
 .ccsr .ccmeta > select:only-child{grid-column:1/-1;justify-self:start}
 .gprovhint{margin:4px 0 0}
 .ccsr .ccprovsel,.ccsr .ccvt{min-height:36px;font-size:11.5px}
+/* 이용자별 서비스 유형 — 센터 초기 설정에서 한 줄 전체를 쓴다(휴대폰 폭에서 고르기 칸이 겹치지 않게) */
+.ccsr .ccsvc{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px;align-items:center}
+.ccsr .ccsvc > span{font-size:9.5px;color:var(--ink3);letter-spacing:-.01em;white-space:nowrap}
+.ccsr .ccsvc select{min-height:36px;font-size:11.5px;width:100%;min-width:0}
 /* 2호 시트 빠른 선택 칩 */
 .provchips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 .provchip{
@@ -2252,6 +2256,7 @@ body:has(#tdaywrap:not([hidden])) .toast{bottom:calc(78px + env(safe-area-inset-
         <span class="lbl">서비스 유형</span>
         <div class="svcs" id="svcs"></div>
       </div>
+      <p class="tiny" id="svcHint" hidden></p>
       <div class="row">
         <button class="bulkbtn" id="bulkOpen">⚡ 그룹 일괄 출석·송영</button>
       </div>
@@ -2368,6 +2373,7 @@ body:has(#tdaywrap:not([hidden])) .toast{bottom:calc(78px + env(safe-area-inset-
         <span class="lbl">서비스 유형</span>
         <div class="svcs" id="pSvcs"></div>
       </div>
+      <p class="tiny" id="pSvcHint" hidden></p>
       <div class="row">
         <span class="lbl">그룹 <b id="pGroupLbl" style="font-weight:600;color:var(--ink2)"></b></span>
         <div class="pills" id="pGroups"></div>
@@ -3312,6 +3318,7 @@ function applyStore(){
   GROUP_KEY=STORE+'groups';
   PROV_KEY=SHARED_ROOT+'providers';
   VT_KEY=STORE+'vtype.';
+  USVC_KEY=SHARED_ROOT+'usvc.';   /* 이용자별 서비스 유형 — 두 모드가 함께 쓰는 센터 공통 값 */
   STAFF_KEY=SHARED_ROOT+'staff';
   PARTNER8_KEY=STORE+'partner8'; STAFFDOC8_KEY=STORE+'staffdoc8';
   ISP9_KEY=STORE+'isp9.'; CONSENT9_KEY=STORE+'consent9.'; ACC9_KEY=STORE+'accident9';
@@ -3934,6 +3941,96 @@ function vtypeSelectHTML(code,mode){
   var attr=(mode==='cc')?'data-ccvt':'data-gvtype';
   return '<select class="'+cls+'" '+attr+'="'+esc(code)+'" aria-label="'+esc(code)+' 바우처 유형">'+vtypeOptions(getVtype(code))+'</select>';
 }
+/* ══════════ 이용자별 서비스 유형 — 센터 초기 설정 ══════════
+   wemily.v1.usvc.{코드} = basic(주간 기본형 132h) | ext(주간 확장형 176h) | after(방과후 66h)
+   · 주간·방과후 모드가 함께 쓰는 값이라 SHARED_ROOT(센터 공통) 아래에 둔다.
+   · 값이 없으면 지금까지처럼 주간 데이터면 basic, 방과후 데이터면 after로 해석한다(기존 데이터 100% 호환).
+   · 1호·2호와 3~10호는 이 값을 먼저 보고, 없을 때만 그 달 저장값 → 화면 기본값 순서로 내려간다. */
+var USVC_KEY=SHARED_ROOT+'usvc.';
+var USVC_LIST=[
+  {k:'basic',label:'주간 기본형',short:'기본형',h:132},
+  {k:'ext',  label:'주간 확장형',short:'확장형',h:176},
+  {k:'after',label:'방과후활동',  short:'방과후',h:66}
+];
+function userSvcOf(code){
+  code=normCode(code);
+  if(!code) return '';
+  var v=String(lsGet(USVC_KEY+code)||'');
+  return SERVICES[v]?v:'';
+}
+function userSvcLabel(k){
+  for(var i=0;i<USVC_LIST.length;i++){ if(USVC_LIST[i].k===k) return USVC_LIST[i].label; }
+  return '';
+}
+function userSvcShort(k){
+  for(var i=0;i<USVC_LIST.length;i++){ if(USVC_LIST[i].k===k) return USVC_LIST[i].short; }
+  return '';
+}
+/* 지금 값 — 아직 설정이 없으면 주간이면 기본형, 방과후 데이터면 방과후로 본다 */
+function usvcShown(code){ return userSvcOf(code)||(modeIsAfter()?'after':'basic'); }
+/* 그 서비스 명단(주간/방과후 저장소)의 그룹·코드 목록 — 지금 모드가 아닌 쪽도 읽는다 */
+function storeRosterCodes(store){
+  var raw=lsGet(store+'codes');
+  if(raw!==null&&raw!==undefined){
+    try{
+      var a=JSON.parse(raw), out=[];
+      if(Array.isArray(a)){
+        a.forEach(function(c){ if(typeof c==='string'&&c&&out.indexOf(c)<0) out.push(c); });
+        return out;
+      }
+    }catch(e){}
+  }
+  return ['U01','U02','U03'];
+}
+function storeGroups(store){
+  var raw=lsGet(store+'groups');
+  if(raw){
+    try{ var g=normGroupList(JSON.parse(raw)); if(g.length) return g; }catch(e){}
+  }
+  return [{id:'A',name:'A그룹',members:storeRosterCodes(store)}];
+}
+/* 유형을 주간 ↔ 방과후로 바꾸면 그 서비스 명단에도 같은 이름의 그룹으로 등록한다.
+   (기록 day.*·plan2.*는 코드 기준이라 그대로 이어지고, 원래 명단에서 빼지는 않는다) */
+function ensureSvcRoster(code,k){
+  code=normCode(code);
+  if(!code||!(k==='basic'||k==='ext'||k==='after')) return false;
+  var store=storeOfMode((k==='after')?'after':'week');
+  if(store===STORE) return false;              /* 지금 모드 명단에 이미 있다 */
+  var gs=storeGroups(store), hit=false;
+  gs.forEach(function(g){ if(g.members.indexOf(code)>=0) hit=true; });
+  if(!hit){
+    var src=groupOfCode(code), tgt=null;
+    if(src) gs.forEach(function(g){ if(!tgt&&g.name===src.name) tgt=g; });
+    if(!tgt) tgt=gs[0];
+    tgt.members.push(code);
+    lsSet(store+'groups',JSON.stringify(gs));
+  }
+  var cs=storeRosterCodes(store);
+  if(cs.indexOf(code)<0){ cs.push(code); lsSet(store+'codes',JSON.stringify(cs)); }
+  return true;
+}
+function setUserSvc(code,k){
+  code=normCode(code);
+  k=SERVICES[k]?k:'';
+  if(!code) return false;
+  if(k===userSvcOf(code)) return false;
+  if(!lsSet(USVC_KEY+code,k)) return false;
+  if(k) ensureSvcRoster(code,k);
+  return true;
+}
+function usvcOptions(sel){
+  var o='';
+  USVC_LIST.forEach(function(x){
+    o+='<option value="'+x.k+'"'+(x.k===sel?' selected':'')+'>'+esc(x.label)+' ('+x.h+'h)</option>';
+  });
+  return o;
+}
+/* 센터 초기 설정 — 이용자 한 명의 서비스 유형 줄 */
+function usvcRowHTML(code){
+  code=normCode(code);
+  return '<label class="ccsvc"><span>서비스 유형</span>'+
+    '<select class="ccvt" data-ccusvc="'+esc(code)+'" aria-label="'+esc(code)+' 서비스 유형">'+usvcOptions(usvcShown(code))+'</select></label>';
+}
 /* [서식 제13호] 머리글 '서비스 제공자' 칸 — 사용자가 적은 값만. 자동으로 채우지 않는다. */
 function provKeyOf(code){ return STORE+'d13.prov.'+(code||state.code); }
 function getProv(code){
@@ -3961,6 +4058,9 @@ function addCode(){
 }
 function getSvcKey(){
   if(modeIsAfter()) return 'after';   /* 방과후 모드는 이 저장소 전체가 방과후활동이다 */
+  /* ①센터 초기 설정의 이용자별 서비스 유형 → ②그 달 2호에서 고른 값 → ③화면 기본값 */
+  var u=userSvcOf(state.code);
+  if(SERVICES[u]) return u;
   var v=lsGet(svcKey());
   return SERVICES[v]?v:defaultSvcKey();
 }
@@ -4216,6 +4316,14 @@ function renderControls(){
         '<b>'+esc(s.short)+'</b><i>'+s.target+'h</i></button>';
   });
   $('#svcs').innerHTML=sv;
+  var shint=$('#svcHint');
+  if(shint){
+    var us=userSvcOf(state.code), stxt='';
+    if(modeIsAfter()&&us&&us!=='after') stxt=esc(state.code)+' 설정은 '+esc(userSvcLabel(us))+' — 🎒 방과후활동 모드에서는 방과후(66h)로 계산합니다.';
+    else if(modeIsAfter()) stxt='🎒 방과후활동 모드 — 이 화면의 기록은 방과후(66h) 기준입니다.';
+    else if(us) stxt=esc(state.code)+' 설정: <b>'+esc(userSvcLabel(us))+' · 월 '+SERVICES[us].target+'시간</b> — ⚙️ 센터 초기 설정에서 이용자별로 바꿀 수 있습니다.';
+    shint.innerHTML=stxt; shint.hidden=!stxt;
+  }
   renderProvNames();
 }
 
@@ -4671,7 +4779,12 @@ document.addEventListener('click',function(ev){
 
   el=ev.target.closest('[data-svc]');
   if(el){
-    lsSet(svcKey(),el.getAttribute('data-svc'));
+    var nsk=String(el.getAttribute('data-svc')||'');
+    if(SERVICES[nsk]){
+      lsSet(svcKey(),nsk);
+      /* 2호에서 고른 유형을 그 이용자의 설정으로도 남긴다 — 1호·3~10호가 같은 값을 본다 */
+      setUserSvc(state.code,nsk);
+    }
     if(sheetDate){ sheetDate=null; sheetDay=null; $('#sheet').hidden=true; $('#sheet').classList.remove('open'); document.body.style.overflow=''; }
     renderAll();
     return;
@@ -5043,6 +5156,7 @@ function readPlan(ym,gid){
     }catch(e){}
   }
   if(modeIsAfter()) p.svc='after';
+  else{ var _pkv=planSvcPick(p.codes); if(_pkv.svc) p.svc=_pkv.svc; }   /* 선택한 이용자의 설정 유형을 따른다 */
   var codes=getCodes();
   p.codes=p.codes.filter(function(c){ return codes.indexOf(c)>=0 && gidOfCode(c)===gid; });
   return p;
@@ -5465,6 +5579,45 @@ function renderPSvcs(){
   });
   var el=$('#pSvcs');
   if(el) el.innerHTML=h;
+  var hint=$('#pSvcHint');
+  if(hint){ var t=planSvcHintHTML(); hint.innerHTML=t; hint.hidden=!t; }
+}
+/* 선택한 이용자들의 설정 유형 — 첫 이용자 기준, 섞여 있으면 mixed에 유형이 담긴다 */
+function planSvcPick(codes){
+  var list=codes||((planDoc&&planDoc.codes)||[]), out={svc:'',first:'',bySvc:{},mixed:[]};
+  list.forEach(function(c){
+    var k=userSvcOf(c);
+    if(!k) return;
+    if(!out.svc){ out.svc=k; out.first=c; }
+    if(!out.bySvc[k]) out.bySvc[k]=[];
+    out.bySvc[k].push(c);
+  });
+  out.mixed=Object.keys(out.bySvc);
+  return out;
+}
+/* 이용자 선택이 바뀔 때 1호 서비스 유형을 그 이용자 설정에 맞춘다.
+   요일별 고정 틀(fixed)·교시(slot)는 지우지 않는다 — 이용자를 골랐다는 이유로 손댄 시간표를 잃지 않게. */
+function syncPlanSvcFromUsers(){
+  if(!planDoc) return false;
+  if(modeIsAfter()){
+    if(planDoc.svc!=='after'){ planDoc.svc='after'; planDoc.gen=''; return true; }
+    return false;
+  }
+  var p=planSvcPick(planDoc.codes);
+  if(!p.svc||planDoc.svc===p.svc) return false;
+  planDoc.svc=p.svc; planDoc.gen='';
+  return true;
+}
+function planSvcHintHTML(){
+  if(!planDoc||!planDoc.codes||!planDoc.codes.length) return '';
+  var p=planSvcPick(planDoc.codes);
+  if(!p.svc) return '';
+  if(p.mixed.length>1){
+    return '선택한 이용자의 설정 유형이 섞여 있습니다 — <b>'+esc(p.first)+'('+esc(userSvcShort(p.svc))+' '+SERVICES[p.svc].target+'h)</b> 기준으로 계산합니다 · '+
+      p.mixed.map(function(k){ return esc(userSvcShort(k))+' '+p.bySvc[k].join('·'); }).join(' / ');
+  }
+  return esc(p.first)+' 설정: <b>'+esc(userSvcLabel(p.svc))+' · 월 '+SERVICES[p.svc].target+'시간</b>'+
+    (planDoc.svc===p.svc?' — 1호 유형이 이 값으로 맞춰집니다.':' — 지금은 '+esc((SERVICES[planDoc.svc]||SERVICES.basic).short)+'으로 계산 중입니다.');
 }
 function renderPBoard(t){
   var svc=planSvc();
@@ -6345,7 +6498,7 @@ function onPlanClick(ev){
     refreshRosterUI();
     return true;
   }
-  if(ev.target.closest('#pAll')){ planDoc.codes=membersOf(planGroup); planEdited(); return true; }
+  if(ev.target.closest('#pAll')){ planDoc.codes=membersOf(planGroup); syncPlanSvcFromUsers(); planEdited(); return true; }
   if(ev.target.closest('#pNone')){ planDoc.codes=[]; planEdited(); return true; }
   el=ev.target.closest('[data-pcode]');
   if(el){
@@ -6353,6 +6506,7 @@ function onPlanClick(ev){
     if(i>=0) planDoc.codes.splice(i,1); else planDoc.codes.push(c);
     var order=membersOf(planGroup);
     planDoc.codes.sort(function(a,b){ return order.indexOf(a)-order.indexOf(b); });
+    syncPlanSvcFromUsers();   /* 고른 이용자의 설정 유형으로 1호 서비스 유형을 맞춘다 */
     planEdited(); return true;
   }
   el=ev.target.closest('[data-psvc]');
@@ -6902,6 +7056,8 @@ function writeTrPrice(y,p){ lsSet(trPriceKey(y),JSON.stringify({two:Math.round(p
 
 function svcOf(code,ym){
   if(modeIsAfter()) return 'after';
+  var u=userSvcOf(code);
+  if(SERVICES[u]) return u;
   var v=lsGet(STORE+'svc.'+code+'.'+ym);
   return SERVICES[v]?v:defaultSvcKey();
 }
@@ -15876,7 +16032,7 @@ function ccFormData(){
   var cfg=ccRead(), area=ccAreaRead(), starts={};
   getCodes().forEach(function(c){ starts[c]=ccStartOf(c); });
   return {name:cfg.name||CC_NAME_DEFAULT,opType:cfg.opType,openDate:cfg.openDate,
-    area:(area?String(area):''),starts:starts,newCode:'',newDate:'',newVtype:'',
+    area:(area?String(area):''),starts:starts,newCode:'',newDate:'',newVtype:'',newSvc:(modeIsAfter()?'after':'basic'),
     newGroup:((getGroups()[0]||{}).id||'A')};
 }
 function ccGroupOpts(sel){
@@ -15927,7 +16083,8 @@ function renderCC(){
     h+='<div class="ccsr"><b>'+esc(c)+'</b><span>'+esc(g?g.name:'미배정')+'</span>';
     h+='<button type="button" class="ccdrop" data-ccrel="'+esc(c)+'" aria-label="'+esc(c)+' 이용자 해제">해제</button>';
     h+='<input id="ccstart-'+esc(c)+'" type="date" value="'+esc(f.starts[c]||'')+'" aria-label="'+esc(c)+' 서비스 시작일">';
-    h+='<div class="ccmeta">'+provPickHTML(c,'cc')+vtypeSelectHTML(c,'cc')+'</div></div>';
+    h+='<div class="ccmeta">'+provPickHTML(c,'cc')+vtypeSelectHTML(c,'cc')+'</div>';
+    h+=usvcRowHTML(c)+'</div>';
   });
   if(!codes.length) h+='<div class="d8empty"><b>등록된 이용자가 없습니다</b>아래에서 코드와 시작일을 넣어 바로 추가할 수 있습니다.</div>';
   h+='</div>';
@@ -15941,9 +16098,11 @@ function renderCC(){
   h+='<input id="ccNewDate" type="date" value="'+esc(f.newDate||'')+'" aria-label="새 이용자 시작일">';
   h+='<select id="ccNewGroup" aria-label="새 이용자 그룹">'+ccGroupOpts(f.newGroup)+'</select>';
   h+='<select id="ccNewVtype" aria-label="새 이용자 바우처 유형">'+vtypeOptions(f.newVtype)+'</select>';
+  h+='<select id="ccNewSvc" style="grid-column:1/-1" aria-label="새 이용자 서비스 유형">'+usvcOptions(f.newSvc||usvcShown(''))+'</select>';
   h+='<button type="button" id="ccAddUser">＋ 이용자 추가</button>';
   h+='</div>';
   h+='<p class="d8fine">시작일은 9호 개인별지원계획서의 서비스 시작일과 같은 값입니다. 계획 수립은 시작일+14일, 중간평가는 시작일+180일로 계산합니다.</p>';
+  h+='<p class="d8fine">서비스 유형은 1호 활동계획·2호 활동일지의 서비스 유형(기본형 132h·확장형 176h·방과후 66h)과 목표 시간 검산, 3~10호 계산에 함께 쓰입니다. 방과후로 지정하면 <b>🎒 방과후활동 명단</b>에도 같은 그룹으로 등록되고, 지난 기록은 그대로 남습니다.</p>';
   h+='</section>';
   /* ── 제공인력 명단 · 담당 이용자 배정(최대 3명) ── */
   var provs=getProviders();
@@ -16043,10 +16202,12 @@ function ccAddUser(){
   f.starts[code]=f.newDate;
   ccSetStart(code,f.newDate);
   if(f.newVtype) setVtype(code,f.newVtype);
+  var nsvc=f.newSvc||usvcShown('');
+  setUserSvc(code,nsvc);
   f.newCode=''; f.newDate='';
   refreshRosterUI();   /* 전체 인원·코드 칩도 바로 반영 */
   renderCC();
-  toast(code+' 이용자를 '+groupNameOf(gid)+'에 등록했습니다');
+  toast(code+' 이용자를 '+groupNameOf(gid)+'에 등록했습니다 · '+userSvcLabel(nsvc));
   return true;
 }
 /* 이용자 해제 — 1호 '그룹 & 이용자 관리'와 같은 로직을 쓴다(releaseMember).
@@ -16169,12 +16330,20 @@ function onCCChange(ev){
   if(!t||!CC.open||!CC.fd) return false;
   if(String(t.id||'')==='ccNewGroup'){ CC.fd.newGroup=String(t.value||''); return true; }
   if(String(t.id||'')==='ccNewVtype'){ CC.fd.newVtype=String(t.value||''); return true; }
+  if(String(t.id||'')==='ccNewSvc'){ CC.fd.newSvc=String(t.value||''); return true; }
   var rp=t.getAttribute?t.getAttribute('data-provname'):null;
   if(rp){ renameProvider(rp,String(t.value||'')); setTimeout(renderCC,0); return true; }
   var cs=t.getAttribute?t.getAttribute('data-ccprovsel'):null;
   if(cs){ assignProv(cs,String(t.value||'')); renderCC(); refreshRosterUI(); return true; }
   var cv=t.getAttribute?t.getAttribute('data-ccvt'):null;
   if(cv){ setVtype(cv,String(t.value||'')); renderCC(); return true; }
+  var cu=t.getAttribute?t.getAttribute('data-ccusvc'):null;
+  if(cu){
+    var uv=String(t.value||'');
+    if(setUserSvc(cu,uv)){ refreshRosterUI(); toast(cu+' 서비스 유형 → '+userSvcLabel(uv||usvcShown(cu))); }
+    renderCC();
+    return true;
+  }
   return onCCInput(ev);
 }
 
@@ -16296,6 +16465,7 @@ function d10KeysFallbackOne(){
     }
   }
   codes.forEach(function(c){
+    add(SHARED_ROOT+'usvc.'+c);   /* 이용자별 서비스 유형은 두 모드 공통 값 */
     ['isp9.','consent9.','profile9.','trcfg.'].forEach(function(p){ add(STORE+p+c); });
     ['d13.name.','d13.org.','d13.date.','d13.cut.','d13.prov.'].forEach(function(p){ add(STORE+p+c); });
   });
@@ -17178,6 +17348,8 @@ function tdayLabel(date){
 /* 그 이용자의 서비스 유형 — 2호 선택값 → 같은 달 그룹 계획의 유형 → 기본형 */
 function tdaySvcKeyAt(code,date){
   if(modeIsAfter()) return 'after';
+  var u=userSvcOf(code);
+  if(SERVICES[u]) return u;
   var ym=date.slice(0,7);
   var k=lsGet(STORE+'svc.'+code+'.'+ym);
   if(SERVICES[k]) return k;
