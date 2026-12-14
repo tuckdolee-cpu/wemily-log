@@ -1208,6 +1208,24 @@ textarea::placeholder{color:var(--ink3);opacity:.85}
 }
 @media (min-width:820px){.catbar{max-width:920px;padding:8px 22px 8px}}
 
+/* 서비스 모드 전환 — 🌞 주간활동 / 🎒 방과후활동 (데이터·서류·정산이 서로 섞이지 않는다) */
+.svcbar{max-width:560px;margin:0 auto;padding:0 12px 7px;display:flex;align-items:center;gap:6px}
+.svcbar[hidden]{display:none!important}
+.svcbar .svcsw{flex:1;min-width:0;display:flex;gap:3px;padding:3px;border-radius:11px;background:var(--rule2)}
+.svcbar .svcsw button{
+  flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:4px;
+  min-height:31px;padding:0 6px;border-radius:9px;background:transparent;color:var(--ink2);
+  font-size:11.5px;font-weight:700;letter-spacing:-.03em;white-space:nowrap;cursor:pointer;
+}
+.svcbar .svcsw button.on{background:var(--accent);color:var(--ctaInk,#fff);box-shadow:var(--shadow)}
+.svcbar .svcsw button.on.after{background:var(--warm,#9c6a15);color:#fff}
+.svcbar .svccnt{flex:none;font-size:9.5px;font-weight:700;color:var(--ink3);white-space:nowrap;letter-spacing:-.02em}
+/* 머리글의 서비스 이름이 길어져도 월 이동 버튼을 밀지 않게 */
+.lhead .brand{flex:1 1 auto;min-width:0}
+.brand>div{min-width:0;overflow:hidden}
+@media (max-width:360px){.svcbar .svcsw button{font-size:10.5px;padding:0 3px}}
+@media (min-width:820px){.svcbar{max-width:920px;padding:0 22px 8px}}
+
 /* 수입·예산 보드 */
 .cboard+.card,.card+.cboard{margin-top:10px}
 .cboard{background:var(--board);color:var(--boardInk);border-radius:16px;padding:14px 15px 13px;box-shadow:var(--shadow)}
@@ -2162,6 +2180,7 @@ body:has(#tdaywrap:not([hidden])) .toast{bottom:calc(78px + env(safe-area-inset-
   <button class="ovbtn" id="ovBtn" aria-label="이번 달 전체 현황">📊<em>현황</em></button>
   <button class="ovbtn ccbtn" id="ccBtn" aria-label="센터 초기 설정">⚙️<em>설정</em></button>
 </div>
+<div class="svcbar" id="svcBar" role="group" aria-label="서비스 모드 전환"></div>
 </div>
 
 <div class="cconb" id="ccOnb" hidden>
@@ -2630,7 +2649,7 @@ body:has(#tdaywrap:not([hidden])) .toast{bottom:calc(78px + env(safe-area-inset-
         <div class="track2"><i class="fill" id="expOpBar" style="width:0%"></i></div>
         <div class="gleg"><span>수입 대비 운영비 집행률</span></div>
       </div>
-      <p class="efine">수입은 2호 활동일지의 인정시간에 이용자 바우처 유형(1인집중·2인그룹·3인그룹)의 시간당 단가를 곱해 계산합니다. 유형을 정하지 않은 이용자는 그룹 인원으로 단가를 정합니다.</p>
+      <p class="efine" id="expIncomeNote">수입은 2호 활동일지의 인정시간에 이용자 바우처 유형(1인집중·2인그룹·3인그룹)의 시간당 단가를 곱해 계산합니다. 유형을 정하지 않은 이용자는 그룹 인원으로 단가를 정합니다.</p>
     </section>
 
     <section class="card">
@@ -2639,9 +2658,10 @@ body:has(#tdaywrap:not([hidden])) .toast{bottom:calc(78px + env(safe-area-inset-
         <div class="erates" id="expRates" hidden>
           <label>1인 집중지원<input id="expRateOne" inputmode="numeric" aria-label="1인 집중지원 단가"></label>
           <label>2인 그룹<input id="expRateTwo" inputmode="numeric" aria-label="2인 그룹 단가"></label>
-          <label>3인 이상 그룹<input id="expRateThree" inputmode="numeric" aria-label="3인 이상 그룹 단가"></label>
+          <label><span id="expRateThreeLbl">3인 이상 그룹</span><input id="expRateThree" inputmode="numeric" aria-label="3인 이상 그룹 단가"></label>
+          <label id="expRateFourLab" hidden><span>4인 그룹</span><input id="expRateFour" inputmode="numeric" aria-label="4인 그룹 단가"></label>
         </div>
-        <p class="efine">2026년 주간활동서비스 단가입니다. 해마다 고시 단가가 바뀌면 그 해 값으로 저장됩니다.</p>
+        <p class="efine" id="expRateNote">2026년 주간활동서비스 단가입니다. 해마다 고시 단가가 바뀌면 그 해 값으로 저장됩니다.</p>
       </div>
     </section>
 
@@ -2906,7 +2926,7 @@ body:has(#tdaywrap:not([hidden])) .toast{bottom:calc(78px + env(safe-area-inset-
           <span><i>2</i>월별 표의 2·6·7호 버튼으로 근거 화면을 바로 확인하고 고칠 수 있습니다.</span>
           <span><i>3</i>총괄표는 A4 세로 한 장으로, PNG 저장·공유와 인쇄를 지원합니다.</span>
           <span><i>4</i>일괄 인쇄는 고른 영역만 A4 리포트로 묶어 한 번에 인쇄합니다.</span>
-          <span><i>5</i>백업은 wemily.v1.* 전체를 JSON 한 파일로 내보내고, 복원은 확인을 누른 뒤에만 반영합니다.</span>
+          <span><i>5</i>백업은 주간활동(wemily.v1.*)·방과후활동(wemily.after.v1.*) 저장값 전체를 JSON 한 파일로 내보내고, 복원은 확인을 누른 뒤에만 반영합니다.</span>
         </div>
       </section>
     </div>
@@ -3208,7 +3228,39 @@ body:has(#tdaywrap:not([hidden])) .toast{bottom:calc(78px + env(safe-area-inset-
 'use strict';
 
 /* ══════════ 기준값 ══════════ */
-var STORE='wemily.v1.';
+/* ══════════ 서비스 모드 — 🌞 주간활동 / 🎒 방과후활동 ══════════
+   한 앱에서 두 서비스를 오가되 저장값은 서로 섞이지 않는다.
+   · 주간활동   : 지금까지 쓰던 wemily.v1.*        (기존 저장값 100% 그대로)
+   · 방과후활동 : wemily.after.v1.*                (열쇠 이름은 같고 접두어만 다름)
+   · 센터 공통  : 센터명·전담관리 비밀번호·제공인력 명단·선생님 명단·차량 명단은
+                  wemily.v1.* 한 곳에만 두고 두 모드가 함께 쓴다.
+   · 모드 선택은 이 기기의 기억(wemily.ui.svcMode)이라 서버 동기화 대상이 아니다. */
+var STORE_WEEK='wemily.v1.', STORE_AFTER='wemily.after.v1.', SHARED_ROOT='wemily.v1.';
+var MODE_KEY='wemily.ui.svcMode';
+var SVC_MODE='week';
+var STORE=STORE_WEEK;
+function modeIsAfter(){ return SVC_MODE==='after'; }
+function storeOfMode(m){ return (m==='after')?STORE_AFTER:STORE_WEEK; }
+function appPrefixes(){ return [STORE_WEEK,STORE_AFTER]; }
+function isAppKey(k){ k=String(k==null?'':k); return k.indexOf(STORE_WEEK)===0||k.indexOf(STORE_AFTER)===0; }
+function svcTitle(){ return modeIsAfter()?'방과후활동서비스':'주간활동서비스'; }
+function svcTitleShort(){ return modeIsAfter()?'방과후':'주간'; }
+function defaultSvcKey(){ return modeIsAfter()?'after':'basic'; }
+function svcKeysToShow(){ return modeIsAfter()?['after']:['basic','ext','after']; }
+/* 접두어가 바뀌면 처음에 만들어 둔 열쇠 상수도 함께 바꾼다(var라서 이 함수에서 다시 넣을 수 있다) */
+function applyStore(){
+  STORE=storeOfMode(SVC_MODE);
+  GROUP_KEY=STORE+'groups';
+  PROV_KEY=SHARED_ROOT+'providers';
+  VT_KEY=STORE+'vtype.';
+  STAFF_KEY=SHARED_ROOT+'staff';
+  PARTNER8_KEY=STORE+'partner8'; STAFFDOC8_KEY=STORE+'staffdoc8';
+  ISP9_KEY=STORE+'isp9.'; CONSENT9_KEY=STORE+'consent9.'; ACC9_KEY=STORE+'accident9';
+  PROFILE9_KEY=STORE+'profile9.';
+  CC_KEY=SHARED_ROOT+'centercfg';
+  try{ window.__WM_STORE=STORE; }catch(e){}
+}
+
 var WEEK=['일','월','화','수','목','금','토'];
 
 var SERVICES={
@@ -3592,7 +3644,7 @@ function getCodes(){
    - 2호 활동일지·출력 서식의 서비스제공인력란은 그날 일지에 직접 적은 값만 쓴다(자동 반영 없음).
      전자바우처시스템 매칭 인력과 실제 활동 인력이 다를 수 있기 때문.
    - 마지막으로 고른 담당 제공인력은 기기별 기억(wemily.ui.viewProv)이라 동기화하지 않는다. */
-var PROV_KEY=STORE+'providers', PROV_MAX=3, VIEWPROV_KEY='wemily.ui.viewProv', provDelAsk='';
+var PROV_KEY=SHARED_ROOT+'providers', PROV_MAX=3, VIEWPROV_KEY='wemily.ui.viewProv', provDelAsk='';
 function normProviderUsers(a){
   var out=[];
   (Array.isArray(a)?a:[]).forEach(function(c){
@@ -3608,7 +3660,8 @@ function normProviders(a){
     var id=trimS(p.id).toUpperCase();
     if(!id||ids[id]) return;
     ids[id]=1;
-    out.push({id:id, name:trimS(p.name).slice(0,12), memo:trimS(p.memo).slice(0,40), users:normProviderUsers(p.users)});
+    out.push({id:id, name:trimS(p.name).slice(0,12), memo:trimS(p.memo).slice(0,40),
+      users:normProviderUsers(p.users), usersA:normProviderUsers(p.usersA)});
   });
   return out;
 }
@@ -3634,7 +3687,11 @@ function provById(id){
   for(var i=0;i<a.length;i++){ if(a[i].id===id) return a[i]; }
   return null;
 }
-function provUsers(p){ return (p&&Array.isArray(p.users))?p.users.slice():[]; }
+/* 담당 배정만 서비스별로 나눈다 — 같은 제공인력이 주간 3명 · 방과후 3명을 따로 맡는다.
+   · 주간활동   → users      · 방과후활동 → usersA      (명단·이름·메모는 함께 쓴다) */
+function provField(){ return modeIsAfter()?'usersA':'users'; }
+function provUsers(p){ if(!p) return []; var a=p[provField()]; return Array.isArray(a)?a.slice():[]; }
+function putProvUsers(p,a){ if(!p) return; p[provField()]=normProviderUsers(a); }
 function provOfCode(code){
   code=normCode(code);
   if(!code) return null;
@@ -3645,7 +3702,7 @@ function provOfCode(code){
 function provNameOf(code){ var p=provOfCode(code); return p?trimS(p.name):''; }
 function addProvider(name){
   var list=getProviders();
-  list.push({id:nextProvId(list), name:trimS(name==null?'':String(name)).slice(0,12)||('제공인력 '+(list.length+1)), memo:'', users:[]});
+  list.push({id:nextProvId(list), name:trimS(name==null?'':String(name)).slice(0,12)||('제공인력 '+(list.length+1)), memo:'', users:[], usersA:[]});
   saveProviders(list);
   return true;
 }
@@ -3686,8 +3743,8 @@ function assignProv(code,pid){
     toast('제공인력 1명당 최대 '+PROV_MAX+'명까지 배정할 수 있습니다');
     return false;
   }
-  list.forEach(function(p){ p.users=provUsers(p).filter(function(c){ return c!==code; }); });
-  if(tgt) tgt.users.push(code);
+  list.forEach(function(p){ putProvUsers(p, provUsers(p).filter(function(c){ return c!==code; })); });
+  if(tgt) putProvUsers(tgt, provUsers(tgt).concat([code]));
   saveProviders(list);
   return true;
 }
@@ -3765,18 +3822,27 @@ function providerChipsHTML(sel){
   return h?('<div class="provchips">'+h+'</div>'):'';
 }
 /* 바우처 유형 — one(1인집중) · two(2인그룹) · three(3인그룹). 6호 단가의 기본값이 된다. */
-var VT_KEY=STORE+'vtype.', VT_SIZE={one:1,two:2,three:3};
-var VTYPES=[
+var VT_KEY=STORE+'vtype.', VT_SIZE={one:1,two:2,three:3,four:4};
+/* 2026 지침: 주간활동은 1인 집중 · 2인 · 3인 / 방과후활동은 1인 집중 · 2인 · 3인 · 4인 그룹 */
+var VTYPES_WEEK=[
   {k:'three',label:'3인그룹',short:'3인'},
   {k:'two',  label:'2인그룹',short:'2인'},
   {k:'one',  label:'1인집중',short:'1인'}
 ];
+var VTYPES_AFTER=[
+  {k:'four', label:'4인그룹',short:'4인'},
+  {k:'three',label:'3인그룹',short:'3인'},
+  {k:'two',  label:'2인그룹',short:'2인'},
+  {k:'one',  label:'1인집중',short:'1인'}
+];
+function vtypes(){ return modeIsAfter()?VTYPES_AFTER:VTYPES_WEEK; }
 function getVtype(code){
   var v=String(lsGet(VT_KEY+(code||state.code))||'');
   return getVtypeLabel(v)?v:'';
 }
 function getVtypeLabel(k){
-  for(var i=0;i<VTYPES.length;i++){ if(VTYPES[i].k===k) return VTYPES[i].label; }
+  var vs=vtypes();
+  for(var i=0;i<vs.length;i++){ if(vs[i].k===k) return vs[i].label; }
   return '';
 }
 function setVtype(code,k){
@@ -3788,7 +3854,8 @@ function setVtype(code,k){
   return lsSet(VT_KEY+code,k);
 }
 function vtypeShort(k){
-  for(var i=0;i<VTYPES.length;i++){ if(VTYPES[i].k===k) return VTYPES[i].short; }
+  var vs=vtypes();
+  for(var i=0;i<vs.length;i++){ if(vs[i].k===k) return vs[i].short; }
   return '';
 }
 function vtypeTag(code){
@@ -3798,7 +3865,7 @@ function vtypeTag(code){
 }
 function vtypeOptions(sel){
   var o='<option value="">유형 미지정</option>';
-  VTYPES.forEach(function(x){ o+='<option value="'+x.k+'"'+(x.k===sel?' selected':'')+'>'+x.label+'</option>'; });
+  vtypes().forEach(function(x){ o+='<option value="'+x.k+'"'+(x.k===sel?' selected':'')+'>'+x.label+'</option>'; });
   return o;
 }
 function vtypeSelectHTML(code,mode){
@@ -3834,8 +3901,9 @@ function addCode(){
   renderAll();
 }
 function getSvcKey(){
+  if(modeIsAfter()) return 'after';   /* 방과후 모드는 이 저장소 전체가 방과후활동이다 */
   var v=lsGet(svcKey());
-  return SERVICES[v]?v:'basic';
+  return SERVICES[v]?v:defaultSvcKey();
 }
 
 function blankDay(svc){
@@ -4083,7 +4151,7 @@ function renderControls(){
   $('#codes').innerHTML=html;
 
   var sk=getSvcKey(), sv='';
-  ['basic','ext','after'].forEach(function(k){
+  svcKeysToShow().forEach(function(k){
     var s=SERVICES[k];
     sv+='<button class="svc'+(sk===k?' on':'')+'" data-svc="'+k+'" title="'+esc(s.label)+'">'+
         '<b>'+esc(s.short)+'</b><i>'+s.target+'h</i></button>';
@@ -4831,7 +4899,7 @@ function weekNoInYm(date,ym){
   for(var i=0;i<ws.length;i++){ if(ws[i].raw===raw) return ws[i].n; }
   return raw;
 }
-function planSvc(){ return (planDoc&&SERVICES[planDoc.svc])||SERVICES.basic; }
+function planSvc(){ if(modeIsAfter()) return SERVICES.after; return (planDoc&&SERVICES[planDoc.svc])||SERVICES.basic; }
 
 function blankPlan(gid){
   gid=gid||planGroup;
@@ -4857,6 +4925,7 @@ function readPlan(ym,gid){
       }
     }catch(e){}
   }
+  if(modeIsAfter()) p.svc='after';
   var codes=getCodes();
   p.codes=p.codes.filter(function(c){ return codes.indexOf(c)>=0 && gidOfCode(c)===gid; });
   return p;
@@ -5151,7 +5220,7 @@ function renderMode(){
   var mv=$('#mnav'); if(mv&&mv.style) mv.style.display=today?'none':'';
   var ov=$('#ovBtn'); if(ov) ov.hidden=(center||today);
   var who=$('#mWho'); if(who) who.hidden=(center||today);
-  if(sub) sub.textContent='동백점 특수지원센터 · '+(today?'오늘 할 일':(center?(isMon?'모니터링 7호':(isDocs?'비치서류 8호':(isDoc9?'이용자서류 9호':(isD10?'연간마감 10호':'지출결의')))):(isPlan?'활동계획':(isTr?'송영현황':(isVeh?'차량일지':(isEv?'월말평가':'활동일지'))))));
+  if(sub) sub.textContent='동백점 특수지원센터 · '+(modeIsAfter()?'방과후 · ':'')+(today?'오늘 할 일':(center?(isMon?'모니터링 7호':(isDocs?'비치서류 8호':(isDoc9?'이용자서류 9호':(isD10?'연간마감 10호':'지출결의')))):(isPlan?'활동계획':(isTr?'송영현황':(isVeh?'차량일지':(isEv?'월말평가':'활동일지'))))));
   var bar=$('#planBar');
   if(bar) bar.hidden=!isPlan;
   renderCatBar();
@@ -5270,7 +5339,7 @@ function renderPGroupsPanel(){
 }
 function renderPSvcs(){
   var h='';
-  ['basic','ext','after'].forEach(function(k){
+  svcKeysToShow().forEach(function(k){
     var s=SERVICES[k];
     h+='<button class="svc'+(planDoc.svc===k?' on':'')+'" data-psvc="'+k+'"><b>'+esc(s.short)+'</b><i>'+s.target+'h</i></button>';
   });
@@ -6641,6 +6710,9 @@ function printPoster(){
 
 /* ══════════ 3호: 송영현황 / 4호: 차량일지 ══════════ */
 var TRG={two:{label:'2인그룹',price:16620},three:{label:'3인그룹',price:13300}};
+/* 방과후활동 2026년 그룹단가(2인 17,270원 · 3인 90% 15,540원) — 저장된 단가가 없을 때만 쓴다 */
+var TRG_AFTER={two:{label:'2인그룹',price:17270},three:{label:'3인그룹',price:15540}};
+function trgDef(){ return modeIsAfter()?TRG_AFTER:TRG; }
 var TRR={normal:{label:'일반',cap:22},rural:{label:'농어촌',cap:33}};
 var TR_GROUPS=['two','three'], TR_REGIONS=['normal','rural'];
 var TR_BUCKETS=['both','am','pm','one'];
@@ -6691,20 +6763,21 @@ function readTrPrice(y){
       try{
         var o=JSON.parse(raw);
         if(o&&typeof o==='object'){
-          return {two:Math.round(Number(o.two)||TRG.two.price),
-                  three:Math.round(Number(o.three)||TRG.three.price),
+          return {two:Math.round(Number(o.two)||trgDef().two.price),
+                  three:Math.round(Number(o.three)||trgDef().three.price),
                   year:k,inherited:(k!==y),configured:true};
         }
       }catch(e){}
     }
   }
-  return {two:TRG.two.price,three:TRG.three.price,year:y,inherited:false,configured:false};
+  return {two:trgDef().two.price,three:trgDef().three.price,year:y,inherited:false,configured:false};
 }
 function writeTrPrice(y,p){ lsSet(trPriceKey(y),JSON.stringify({two:Math.round(p.two),three:Math.round(p.three)})); }
 
 function svcOf(code,ym){
+  if(modeIsAfter()) return 'after';
   var v=lsGet(STORE+'svc.'+code+'.'+ym);
-  return SERVICES[v]?v:'basic';
+  return SERVICES[v]?v:defaultSvcKey();
 }
 function dayInfoFor(code,date,ym){
   ym=ym||state.ym;
@@ -6841,7 +6914,7 @@ function renderTr(){
   var re=$('#trRegion'); if(re) re.innerHTML=rg;
 
   var pay='';
-  ['basic','ext','after'].forEach(function(k){
+  svcKeysToShow().forEach(function(k){
     pay+='<span class="'+(a.svc===k?'on':'')+'">'+TR_PAY[k]+'</span>';
   });
   var pe=$('#trPay'); if(pe) pe.innerHTML=pay;
@@ -6888,7 +6961,7 @@ function trDocRefresh(){
   var sub=$('#trDocSub'); if(sub) sub.textContent=trYmLbl(state.ym)+' · '+state.code;
 
   var h='<table class="tform"><colgroup><col style="width:6%"><col style="width:15%"><col style="width:15%"><col style="width:25%"><col style="width:25%"><col style="width:14%"></colgroup>'+
-    '<tr><td class="ttl" colspan="3" rowspan="2">주간활동서비스 송영서비스 제공현황<small>'+esc(trYmLbl(state.ym))+'</small></td>'+
+    '<tr><td class="ttl" colspan="3" rowspan="2">'+svcTitle()+' 송영서비스 제공현황<small>'+esc(trYmLbl(state.ym))+'</small></td>'+
     '<td class="th">담당자</td><td class="th">전담관리자</td><td class="th">시설장</td></tr>'+
     '<tr><td class="sig"></td><td class="sig"></td><td class="sig"></td></tr>'+
     '<tr><td class="th">이용자명</td><td colspan="2">'+esc(state.code)+'</td>'+
@@ -7017,7 +7090,7 @@ function drawTrDoc(cv){
   fr(rx,ty+66,rw,2.4);
   var hcw=rw/3;
   fr(rx+hcw,ty,2.4,th); fr(rx+hcw*2,ty,2.4,th);
-  tx('주간활동서비스 송영서비스 제공현황',(M+rx)/2,ty+92,40,'700','center');
+  tx(svcTitle()+' 송영서비스 제공현황',(M+rx)/2,ty+92,40,'700','center');
   tx(trYmLbl(state.ym),(M+rx)/2,ty+156,27,'500','center');
   ['담당자','전담관리자','시설장'].forEach(function(t,i){ tx(t,rx+hcw*i+hcw/2,ty+44,20,'700','center'); });
 
@@ -7188,7 +7261,7 @@ function printTrDoc(){ try{ if(window.print) window.print(); }catch(e){} return 
 
 /* ══════════ 4호: 센터 차량 & 운행일지 ══════════ */
 function getVehicles(){
-  var raw=lsGet(STORE+'vehicles'), out=[];
+  var raw=lsGet(SHARED_ROOT+'vehicles'), out=[];
   if(raw){
     try{
       var a=JSON.parse(raw);
@@ -7201,7 +7274,7 @@ function getVehicles(){
   }
   return out;
 }
-function setVehicles(list){ lsSet(STORE+'vehicles',JSON.stringify(list)); }
+function setVehicles(list){ lsSet(SHARED_ROOT+'vehicles',JSON.stringify(list)); }
 function findVehicle(id){
   var l=getVehicles();
   for(var i=0;i<l.length;i++){ if(l[i].id===id) return l[i]; }
@@ -7400,12 +7473,12 @@ function vDocRefresh(){
 
   var h='<div style="max-height:440px;overflow:auto;border-radius:8px">'+
     '<table class="tform"><colgroup><col style="width:5%"><col style="width:17%"><col style="width:13%"><col style="width:22%"><col style="width:8%"><col style="width:9%"><col style="width:9%"><col style="width:8%"><col style="width:9%"></colgroup>'+
-    '<tr><td class="ttl" colspan="5" rowspan="2">주간활동서비스 차량운행 일지<small>'+esc(trYmLbl(state.ym))+'</small></td>'+
+    '<tr><td class="ttl" colspan="5" rowspan="2">'+svcTitle()+' 차량운행 일지<small>'+esc(trYmLbl(state.ym))+'</small></td>'+
     '<td class="th">담당자</td><td class="th">전담관리자</td><td class="th" colspan="2">시설장</td></tr>'+
     '<tr><td class="sig"></td><td class="sig"></td><td class="sig" colspan="2"></td></tr>'+
     '<tr><td class="th">차량번호</td><td colspan="2">'+esc(v.plate||'—')+'</td>'+
     '<td class="th">차종</td><td colspan="5">'+esc(v.model||'—')+'</td></tr>'+
-    '<tr><td class="sec" colspan="9">주간활동서비스 차량운행 일지</td></tr>'+
+    '<tr><td class="sec" colspan="9">'+svcTitle()+' 차량운행 일지</td></tr>'+
     '<tr><td class="th">연번</td><td class="th">일시</td><td class="th">탑승인원</td><td class="th">장소</td><td class="th">운행목적</td><td class="th">운전원</td><td class="th">동승자</td><td class="th">관리자 확인</td><td class="th">비고</td></tr>';
   if(rows.length){
     rows.forEach(function(r,i){
@@ -7417,7 +7490,7 @@ function vDocRefresh(){
   h+='</table></div>';
   var dm=$('#vDocMain'); if(dm) dm.innerHTML=h;
 
-  var f='※ 본 서식은 주간활동 제공 상황에 따라 변경하여 사용 가능<br>'+
+  var f='※ 본 서식은 '+svcTitleShort()+'활동 제공 상황에 따라 변경하여 사용 가능<br>'+
     '※ 유류 영수증 등 증빙 첨부 가능<br>'+
     '※ 2호 활동일지의 등교·하교 기록과 3호 차량 배정으로 자동 작성됩니다 — 운전원·동승자·비고는 일자별로 고칠 수 있습니다.';
   var df=$('#vDocFoot'); if(df) df.innerHTML=f;
@@ -7477,7 +7550,7 @@ function drawVehDoc(cv){
   fr(rx,ty+66,rw,2.4);
   var hcw=rw/3;
   fr(rx+hcw,ty,2.4,th); fr(rx+hcw*2,ty,2.4,th);
-  tx('주간활동서비스 차량운행 일지',(M+rx)/2,ty+92,40,'700','center');
+  tx(svcTitle()+' 차량운행 일지',(M+rx)/2,ty+92,40,'700','center');
   tx(trYmLbl(state.ym),(M+rx)/2,ty+156,27,'500','center');
   ['담당자','전담관리자','시설장'].forEach(function(t,i){ tx(t,rx+hcw*i+hcw/2,ty+44,20,'700','center'); });
 
@@ -7492,7 +7565,7 @@ function drawVehDoc(cv){
 
   var sy=ry+rh, shh=58;
   fr(M,sy,CW,shh,'#e4e4dd'); box(M,sy,CW,shh);
-  tx('주간활동서비스 차량운행 일지',M+CW/2,sy+39,27,'700','center');
+  tx(svcTitle()+' 차량운행 일지',M+CW/2,sy+39,27,'700','center');
 
   var cols=[66,236,190,356,116,128,128,104,122];
   var hx=M, hy=sy+shh, hh=66, x=0, i2;
@@ -7543,7 +7616,7 @@ function drawVehDoc(cv){
   fr(hx,y,CW,2.4);
 
   var fy=noteTop+34;
-  tx('※ 본 서식은 주간활동 제공 상황에 따라 변경하여 사용 가능',M,fy,19,'400','left');
+  tx('※ 본 서식은 '+svcTitleShort()+'활동 제공 상황에 따라 변경하여 사용 가능',M,fy,19,'400','left');
   tx('※ 유류 영수증 등 증빙 첨부 가능',M,fy+30,19,'400','left');
   tx('※ 2호 활동일지의 등교·하교 기록과 3호 차량 배정으로 자동 작성 — 총 '+rows.length+'건',M,fy+60,19,'400','left');
   if(rows.length===0) tx('※ 이 달에는 배정된 이용자의 등·하교 기록이 없습니다.',M,fy+90,19,'600','left','#a8412f');
@@ -8763,7 +8836,7 @@ function d13AutoDate(ym){
   var ds=daysOfMonth(ym), d=parseYMD(ds[ds.length-1]);
   return d.getFullYear()+'. '+(d.getMonth()+1)+'. '+d.getDate()+'.('+WEEK[d.getDay()]+')';
 }
-function d13LimitOf(svc){ return (svc&&svc.key==='after')?60:((svc&&svc.target)||132); }
+function d13LimitOf(svc){ return (svc&&svc.key==='after')?66:((svc&&svc.target)||132); }
 function d13Pct(n,limit){ return limit?(fH(r1((Number(n)||0)/limit*100))+'%'):''; }
 function d13SurName(code,ym,meta){
   var n=trimS(meta&&meta.name);
@@ -8865,7 +8938,7 @@ function d13Build(code,ym){
   b.head=(svc.key==='after')?'방과후활동서비스':'주간활동서비스';
   b.title=b.head+' ( '+b.month+' )월  ☑활동계획서  ☑활동기록지';
   b.checks=(svc.key==='after')
-    ?[{t:'☑ 월 60시간'}]
+    ?[{t:'☑ 월 66시간'}]
     :[{t:(svc.key==='basic'?'☑':'□')+' 월 132시간'},{t:(svc.key==='ext'?'☑':'□')+' 월 176시간'}];
   return b;
 }
@@ -9422,7 +9495,12 @@ var EXP_CAT={
 };
 var EXP_PAY=['법인카드','계좌이체','현금'];
 var EXP_RESULT=['적합','보완요청','부적합'];
+/* 2026년 고시 시간당 단가 (예산편성단가 17,270원 · 30분 8,635원)
+   · 주간활동 : 1인 집중 150%=25,910 · 2인 100%=17,270 · 3인 80%=13,820
+   · 방과후활동: 1인 집중 150%=25,910 · 2인 100%=17,270 · 3인 90%=15,540 · 4인 80%=13,820 */
 var EXP_RATE_DEF={one:25910,two:17270,three:13820};
+var EXP_RATE_DEF_AFTER={one:25910,two:17270,three:15540,four:13820};
+function expRateDef(){ return modeIsAfter()?EXP_RATE_DEF_AFTER:EXP_RATE_DEF; }
 var EXP_TABS=[{key:'exp6',label:'💳 지출결의',no:'6호'},{key:'mon7',label:'🛡️ 모니터링',no:'7호'},{key:'docs8',label:'🤝 비치서류',no:'8호'},{key:'docs9',label:'📑 이용자서류',no:'9호'},{key:'d10',label:'📦 연간마감',no:'10호'}];
 var EXP_PAGES=[{n:1,label:'1장 지출결의서'},{n:2,label:'2장 증빙 첨부'},{n:3,label:'3장 물품검수서'}];
 var EXPUI={rateOpen:false,aggOpen:false,page:1};
@@ -9485,7 +9563,9 @@ function expYearOf(ym){ return parseInt(String(ym||'').slice(0,4),10)||new Date(
 function expRateKey(y){ return STORE+'rate6.'+y; }
 function expRateAltKey(y){ return STORE+'trprice6.'+y; }
 function expReadRate(y){
-  var out={one:EXP_RATE_DEF.one,two:EXP_RATE_DEF.two,three:EXP_RATE_DEF.three};
+  var d=expRateDef();
+  var out={one:d.one,two:d.two,three:d.three};
+  if(d.four) out.four=d.four;
   var keys=[expRateKey(y),expRateAltKey(y)];
   for(var i=0;i<keys.length;i++){
     var raw=lsGet(keys[i]);
@@ -9493,7 +9573,7 @@ function expReadRate(y){
     try{
       var o=JSON.parse(raw);
       if(o&&typeof o==='object'){
-        ['one','two','three'].forEach(function(f){ var n=Number(o[f]); if(n>0) out[f]=Math.round(n); });
+        ['one','two','three','four'].forEach(function(f){ var n=Number(o[f]); if(n>0&&out[f]!==undefined) out[f]=Math.round(n); });
         return out;
       }
     }catch(e){}
@@ -9504,6 +9584,7 @@ function expWriteRate(y,o){
   var w={one:Math.max(0,Math.round(Number(o.one)||0)),
          two:Math.max(0,Math.round(Number(o.two)||0)),
          three:Math.max(0,Math.round(Number(o.three)||0))};
+  if(o&&o.four!==undefined) w.four=Math.max(0,Math.round(Number(o.four)||0));
   return lsSet(expRateKey(y),JSON.stringify(w));
 }
 
@@ -9516,8 +9597,11 @@ function expGroupSize(code){
    유형을 정하지 않은 이용자만 예전처럼 그룹 인원으로 정한다(기존 계산 100% 호환). */
 function expRateFor(code,y){
   var r=expReadRate(y), n=expGroupSize(code), k=getVtype(code);
-  if(k==='one'||k==='two'||k==='three') return r[k];
-  return n<=1?r.one:(n===2?r.two:r.three);
+  if(k && r[k]!==undefined) return r[k];
+  if(n<=1) return r.one;
+  if(n===2) return r.two;
+  if(n>=4 && r.four!==undefined) return r.four;   /* 방과후 4인 그룹은 80% 단가 */
+  return r.three;
 }
 function expHoursOf(code,ym){
   var tot=0;
@@ -9722,6 +9806,46 @@ function pTabName(k){
   return out;
 }
 function pRemember(g,k){ if(g&&k) ssSet('pt_'+g,k); }
+/* 🌞 / 🎒 서비스 모드 스위치 — 상단 탭 줄 바로 아래에 늘 보인다 */
+function renderSvcBar(){
+  var el=$('#svcBar'); if(!el) return false;
+  var af=modeIsAfter();
+  var h='<div class="svcsw" role="group" aria-label="서비스 모드 전환">';
+  h+='<button type="button" data-smode="week" class="'+(af?'':'on')+'" aria-pressed="'+(af?'false':'true')+'">🌞 주간활동</button>';
+  h+='<button type="button" data-smode="after" class="after'+(af?' on':'')+'" aria-pressed="'+(af?'true':'false')+'">🎒 방과후활동</button>';
+  h+='</div>';
+  h+='<span class="svccnt" aria-label="이 서비스 이용자 수">'+(af?'방과후':'주간')+' '+getCodes().length+'명</span>';
+  el.innerHTML=h;
+  return true;
+}
+/* 모드 전환 — 저장 접두어를 바꾸고, 앞 모드의 계산 캐시·편집 상태를 비운 뒤 새로 그린다 */
+function setSvcMode(m,quiet){
+  m=(m==='after')?'after':'week';
+  if(m===SVC_MODE) return false;
+  var wasBoss=(PROLE==='boss');
+  /* 바꾸기 전에 하던 입력을 지금 서비스 저장소에 먼저 저장한다(초안 유실 방지) */
+  try{ if(sheetDate) closeSheet(); }catch(e){}
+  try{ if(pSaveTimer){ clearTimeout(pSaveTimer); pSaveTimer=null; } savePlan(); }catch(e){}
+  SVC_MODE=m;
+  try{ lsSet(MODE_KEY,m); }catch(e){}
+  applyStore();
+  planDoc=null; pSheet=null; pFixOpen={}; actMode={}; sheetDay=null; sheetDate=null;
+  MON7PLAN={}; EXPD=null; D10DATA=null; D8FD=null;
+  D9ISP=null; D9CONS=null; D9ACC=null; D9PROF=null; d13Last=null;
+  try{ MON7.last=null; }catch(e){}
+  try{ D10.pending=null; D10.err=''; D10.info=''; }catch(e){}
+  try{ if(pSaveTimer){ clearTimeout(pSaveTimer); pSaveTimer=null; } }catch(e){}
+  try{ ssSet('code',''); ssSet('lg','all'); ssSet('pgid',''); }catch(e){}
+  boot();
+  if(wasBoss && PROLE!=='boss'){
+    try{
+      if(typeof doSetRole==='function') doSetRole('boss',true);
+      else { PROLE='boss'; ssSet('role','boss'); renderMode(); }
+    }catch(e){}
+  }
+  if(!quiet) toast(m==='after'?'🎒 방과후활동 모드 — 방과후 기록만 표시합니다 (주간 기록과 분리 저장)':'🌞 주간활동 모드 — 주간 기록만 표시합니다');
+  return true;
+}
 function renderCatBar(){
   var el=$('#catBar'); if(!el) return;
   var g=pGroupNow(), h='<div class="rolesw" role="group" aria-label="역할 전환">';
@@ -9738,6 +9862,7 @@ function renderCatBar(){
     h+='<button class="pgrp'+(g===x.k?' on':'')+'" data-pgrp="'+x.k+'" aria-pressed="'+(g===x.k?'true':'false')+'">'+x.label+'<em>'+x.no+'</em></button>';
   });
   el.innerHTML=h;
+  renderSvcBar();
   renderProvBar();
 }
 function goTab(k){
@@ -9795,7 +9920,7 @@ function doSetRole(r,quiet){
    · 해시가 아직 없으면 처음 한 번은 사용자가 직접 정한다. 소스에는 어떤 번호도 들어 있지 않다.
    · 제공인력으로 내려가는 것은 비밀번호 없이 바로, 올라가는 것만 비밀번호를 받는다. */
 var ADM_KEY='adminPinHash', ADM_SALT='wemily:director:v1:', admMode='', admTarget=null;
-function admStoredHash(){ var h=String(lsGet(STORE+ADM_KEY)||''); return /^[0-9a-f]{64}$/.test(h)?h:''; }
+function admStoredHash(){ var h=String(lsGet(SHARED_ROOT+ADM_KEY)||''); return /^[0-9a-f]{64}$/.test(h)?h:''; }
 function admHasPin(){ return !!admStoredHash(); }
 /* 순수 JS SHA-256 (파일로 열어도·오프라인에서도 동작하도록 crypto.subtle에 기대지 않는다) */
 function sha256Hex(msg){
@@ -9874,7 +9999,7 @@ function adminGateSubmit(){
   if(admMode==='setup'){
     if(pin.length<4||pin.length>8){ admMsgSet('숫자 4~8자리로 정해 주세요.'); return false; }
     if(pin!==pin2){ admMsgSet('두 번 입력한 번호가 다릅니다.'); return false; }
-    lsSet(STORE+ADM_KEY,admHash(pin));
+    lsSet(SHARED_ROOT+ADM_KEY,admHash(pin));
     var t1=admTarget; admTarget=null;
     var w1=$('#admGate'); if(w1) w1.hidden=true; admMsgSet('');
     doSetRole('boss',true);
@@ -9924,7 +10049,9 @@ function goGroup(g){
 }
 function onNavClick(ev){
   if(!ev||!ev.target||!ev.target.closest) return false;
-  var el=ev.target.closest('[data-prole]');
+  var el=ev.target.closest('[data-smode]');
+  if(el){ setSvcMode(el.getAttribute('data-smode')); return true; }
+  el=ev.target.closest('[data-prole]');
   if(el){ setRole(el.getAttribute('data-prole')); return true; }
   el=ev.target.closest('[data-pgrp]');
   if(el){ goGroup(el.getAttribute('data-pgrp')); return true; }
@@ -9996,7 +10123,14 @@ function renderCenter(){
   el=$('#expRateOne'); if(el && document.activeElement!==el) el.value=expMoney(r.one);
   el=$('#expRateTwo'); if(el && document.activeElement!==el) el.value=expMoney(r.two);
   el=$('#expRateThree'); if(el && document.activeElement!==el) el.value=expMoney(r.three);
-  el=$('#expRates'); if(el) el.hidden=!EXPUI.rateOpen;
+  el=$('#expRateFour'); if(el && document.activeElement!==el) el.value=(r.four===undefined?'':expMoney(r.four));
+  el=$('#expRateFourLab'); if(el) el.hidden=!modeIsAfter();
+  el=$('#expRateThreeLbl'); if(el) el.textContent=modeIsAfter()?'3인 그룹':'3인 이상 그룹';
+  el=$('#expRates'); if(el){ el.hidden=!EXPUI.rateOpen; el.style.gridTemplateColumns=modeIsAfter()?'repeat(4,1fr)':''; }
+  el=$('#expRateNote'); if(el) el.textContent=modeIsAfter()
+    ? '2026년 방과후활동서비스 고시 단가입니다(4인 그룹까지 · 1인 150% · 3인 90% · 4인 80%). 해마다 고시 단가가 바뀌면 그 해 값으로 저장됩니다.'
+    : '2026년 주간활동서비스 단가입니다. 해마다 고시 단가가 바뀌면 그 해 값으로 저장됩니다.';
+  el=$('#expIncomeNote'); if(el) el.textContent='수입은 2호 활동일지의 인정시간에 이용자 바우처 유형('+(modeIsAfter()?'1인집중·2인그룹·3인그룹·4인그룹':'1인집중·2인그룹·3인그룹')+')의 시간당 단가를 곱해 계산합니다. 유형을 정하지 않은 이용자는 그룹 인원으로 단가를 정합니다.';
   el=$('#expRateArrow'); if(el) el.textContent=EXPUI.rateOpen?'▾':'▸';
 
   el=$('#expAgg'); if(el) el.hidden=!EXPUI.aggOpen;
@@ -10778,7 +10912,7 @@ function mon7PlanOf(ym,gid){
   gid=gid||def;
   var k=ym+'|'+gid;
   if(MON7PLAN[k]) return MON7PLAN[k];
-  var p={svc:'basic',fixed:{},off:[],autooff:[],wk:{}};
+  var p={svc:defaultSvcKey(),fixed:{},off:[],autooff:[],wk:{}};
   var raw=readPlanForKey(ym,gid);
   if(raw){
     try{
@@ -10792,6 +10926,7 @@ function mon7PlanOf(ym,gid){
       }
     }catch(e){}
   }
+  if(modeIsAfter()) p.svc='after';
   MON7PLAN[k]=p;
   return p;
 }
@@ -11532,7 +11667,7 @@ function mon7PlanText(dd){
     var a=[];
     if(trimS(dd.act.big)) a.push(trimS(dd.act.big)+(trimS(dd.act.detail)?(': '+trimS(dd.act.detail)):''));
     if(trimS(dd.act.big2)) a.push(trimS(dd.act.big2)+(trimS(dd.act.detail2)?(': '+trimS(dd.act.detail2)):''));
-    if(a.length) out.push('주간활동: '+a.join(' / '));
+    if(a.length) out.push((modeIsAfter()?'방과후활동: ':'주간활동: ')+a.join(' / '));
   }
   var blocks=(dd.planBlocks||[]).map(function(b){ return b.s+'–'+b.e+' '+(b.t||'활동'); });
   if(blocks.length) out.push(blocks.join(' · '));
@@ -11616,7 +11751,7 @@ function drawMon7Doc(cv){
   exRect(ctx,56,56,W-112,H-112,{lw:2.5});
 
   exText(ctx,'위밀리 동백점 특수지원센터',M+10,132,22,{bold:true});
-  exText(ctx,'주간활동서비스 · 사후심사 소명',W-M-10,132,18,{align:'right',color:'#444'});
+  exText(ctx,svcTitle()+' · 사후심사 소명',W-M-10,132,18,{align:'right',color:'#444'});
   exHLine(ctx,M+10,W-M-10,158,'#333',2);
   exText(ctx,'14일 사후심사 소명서',W/2,238,46,{align:'center',bold:true});
   exText(ctx,'(사후심사 지적사항에 대한 사실 확인 및 소명)',W/2,288,20,{align:'center',color:'#555'});
@@ -11626,7 +11761,7 @@ function drawMon7Doc(cv){
   var recH=(dd.recH==null)?'기록 없음':((dd.recH===0&&dd.st==='absent')?'결석':(fH(dd.recH)+'h'));
   y=exTable(ctx,M,y,CW,[
     [{t:'제공기관',w:lw,fill:'#f1f0ea',bold:true},{t:'위밀리 동백점 특수지원센터',w:half},
-     {t:'사업유형',w:lw,fill:'#f1f0ea',bold:true},{t:'주간활동서비스',w:CW-lw*2-half}],
+     {t:'사업유형',w:lw,fill:'#f1f0ea',bold:true},{t:svcTitle(),w:CW-lw*2-half}],
     [{t:'이용자',w:lw,fill:'#f1f0ea',bold:true},{t:dd.code+(dd.name?(' ('+dd.name+')'):''),w:half},
      {t:'서비스',w:lw,fill:'#f1f0ea',bold:true},{t:dd.svc.label,w:CW-lw*2-half}],
     [{t:'대상 일자',w:lw,fill:'#f1f0ea',bold:true},{t:dd.dateK,w:half},
@@ -12813,7 +12948,7 @@ function d8DocBase(ctx,title,sub,no){
   ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,W,H);
   exRect(ctx,56,56,W-112,H-112,{lw:2.5});
   exText(ctx,'위밀리 동백점 특수지원센터',120,132,22,{bold:true});
-  exText(ctx,'주간활동서비스 · 발달장애인 활동서비스',W-120,132,18,{align:'right',color:'#444'});
+  exText(ctx,svcTitle()+' · 발달장애인 활동서비스',W-120,132,18,{align:'right',color:'#444'});
   exHLine(ctx,120,W-120,158,'#333',2);
   if(no) exText(ctx,no,120,192,17,{color:'#555'});
   exText(ctx,title,W/2,272,46,{align:'center',bold:true});
@@ -12855,7 +12990,7 @@ function drawD8Info(cv,p){
   var ctx=cv.getContext('2d'); if(!ctx) return false;
   var W=1654,H=2339,M=110,CW=W-M*2,lw=250,hw=(CW-lw*2)/2;
   cv.width=W; cv.height=H;
-  var y=d8DocBase(ctx,'협력기관 정보지','[서식 제22호] · 주간활동서비스 협력기관','서식 제22호');
+  var y=d8DocBase(ctx,'협력기관 정보지','[서식 제22호] · '+svcTitle()+' 협력기관','서식 제22호');
   y=exTable(ctx,M,y,CW,[
     [{t:'기관명',w:lw,fill:'#f1f0ea',bold:true},{t:p.name||'-',w:hw,align:'left'},
      {t:'대표자',w:lw,fill:'#f1f0ea',bold:true},{t:p.ceo||'-',w:hw,align:'left'}],
@@ -12872,7 +13007,7 @@ function drawD8Info(cv,p){
   y=d8Section(ctx,M,y,CW,'비고',p.note||'-',{minH:110,maxLines:3});
   y+=26;
   y=mon7SecTitle(ctx,M,y,'확 인');
-  var txt='위 기관은 위밀리 동백점 특수지원센터의 주간활동서비스 협력기관으로서, 위 내용과 같이 프로그램을 운영하며 상호 협력할 것을 확인합니다.';
+  var txt='위 기관은 위밀리 동백점 특수지원센터의 '+svcTitle()+' 협력기관으로서, 위 내용과 같이 프로그램을 운영하며 상호 협력할 것을 확인합니다.';
   y=d8Para(ctx,txt,M,y+6,CW-10,20,3);
   d8SignBlock(ctx,{role:'작성자',name:p.writer},{role:'센터장',name:''},d8DateKo(p.date||d8Today()),y+240);
   exText(ctx,'※ 본 정보지는 협력기관의 인적·물적 현황과 프로그램을 확인하기 위한 자료로 기관에 비치합니다.',W/2,H-150,17,{align:'center',color:'#555'});
@@ -12883,11 +13018,11 @@ function drawD8Agree(cv,p){
   var ctx=cv.getContext('2d'); if(!ctx) return false;
   var W=1654,H=2339,M=110,CW=W-M*2;
   cv.width=W; cv.height=H;
-  var y=d8DocBase(ctx,'업 무 협 약 서','[서식 제23호] · 주간활동서비스 협력기관','서식 제23호');
-  y=d8Para(ctx,'위밀리 동백점 특수지원센터(이하 "갑"이라 한다)와 '+(p.name||'-')+'(이하 "을"이라 한다)는 발달장애인 주간활동서비스의 원활한 제공과 협력 프로그램 운영을 위하여 다음과 같이 업무협약을 체결한다.',M,y+16,CW,20,4);
+  var y=d8DocBase(ctx,'업 무 협 약 서','[서식 제23호] · '+svcTitle()+' 협력기관','서식 제23호');
+  y=d8Para(ctx,'위밀리 동백점 특수지원센터(이하 "갑"이라 한다)와 '+(p.name||'-')+'(이하 "을"이라 한다)는 발달장애인 '+svcTitle()+'의 원활한 제공과 협력 프로그램 운영을 위하여 다음과 같이 업무협약을 체결한다.',M,y+16,CW,20,4);
   y+=44;
   var arts=[
-    ['제1조 (목적)','이 협약은 갑과 을이 주간활동서비스 이용자에게 다양한 지역사회 활동과 전문 프로그램을 제공하기 위하여 필요한 사항을 정함을 목적으로 한다.'],
+    ['제1조 (목적)','이 협약은 갑과 을이 '+svcTitle()+' 이용자에게 다양한 지역사회 활동과 전문 프로그램을 제공하기 위하여 필요한 사항을 정함을 목적으로 한다.'],
     ['제2조 (협력 내용)','① 을은 다음의 프로그램을 운영하고 갑의 이용자가 참여할 수 있도록 한다.\n'+(p.program||'-')+'\n② 을이 수용할 수 있는 인원은 '+(p.cap?p.cap+'명':'협의에 따른다')+'으로 한다.'],
     ['제3조 (협력 기간)','이 협약의 유효기간은 '+d8Range(p.start,p.end)+'까지로 하며, 기간 만료 전 상호 합의로 갱신할 수 있다.'],
     ['제4조 (갑의 의무)','① 갑은 이용자의 참여 일정과 지원 필요 사항을 사전에 을에게 알린다. ② 갑은 이용자 보호를 위하여 필요한 안전교육과 인솔 인력을 배치한다. ③ 갑은 협력 프로그램 이용에 따른 비용을 관계 법령과 정산 기준에 따라 지급한다.'],
@@ -12916,7 +13051,7 @@ function drawD8Oath(cv,s,d){
   y=exTable(ctx,M,y,CW,[
     [{t:'성 명',w:lw,fill:'#f1f0ea',bold:true},{t:s.name||'-',w:hw,align:'left'},
      {t:'소 속',w:lw,fill:'#f1f0ea',bold:true},{t:'위밀리 동백점 특수지원센터',w:hw,align:'left'}],
-    [{t:'담당 업무',w:lw,fill:'#f1f0ea',bold:true},{t:'주간활동서비스 제공인력',w:hw,align:'left'},
+    [{t:'담당 업무',w:lw,fill:'#f1f0ea',bold:true},{t:svcTitle()+' 제공인력',w:hw,align:'left'},
      {t:'서약일',w:lw,fill:'#f1f0ea',bold:true},{t:d8DateK((d&&d.oathDate)||d8Today()),w:hw,align:'left'}]
   ],70);
   y+=36;
@@ -13296,7 +13431,7 @@ function d9Trunc(s,n){
 
 /* ── 저장 형식 ── */
 function isp9Blank(){
-  return {ver:1,svc:'basic',date:d9Today(),worker:'',chief:'',
+  return {ver:1,svc:defaultSvcKey(),date:d9Today(),worker:'',chief:'',
     startDate:'',planDate:'',periodStart:'',periodEnd:'',evalStage:'',
     midDoneDate:'',finalDoneDate:'',
     goals:[],summary:'',adjust:'keep',guardian:'',updated:''};
@@ -13872,7 +14007,7 @@ function d9pCautionHint(p){
 
 function consent9Blank(){
   return {ver:1,
-    c14:{from:'',to:'',svc:'basic',selfPay:'',special:'',sign:'',signedAt:''},
+    c14:{from:'',to:'',svc:defaultSvcKey(),selfPay:'',special:'',sign:'',signedAt:''},
     c15:{collect:false,provide:false,unique:false,date:'',sign:'',signedAt:''},
     c26:{ename:'',etel:'',note:'',transfer:false,sign:'',signedAt:''},
     c38:{comm:'',prefer:'',caution:'',sign:'',signedAt:''}};
@@ -14242,7 +14377,7 @@ function d9ConsFormHTML(key,f){
   var h='<div class="d9cform"><div class="xgrid">';
   if(key==='c14'){
     var svcSel='';
-    D9_SVCS.forEach(function(s){ svcSel+='<option value="'+s.k+'"'+(f.svc===s.k?' selected':'')+'>'+s.label+'</option>'; });
+    (modeIsAfter()?[D9_SVCS[2]]:D9_SVCS).forEach(function(s){ svcSel+='<option value="'+s.k+'"'+(f.svc===s.k?' selected':'')+'>'+s.label+'</option>'; });
     h+=d8Fld('계약 시작일','d9c14From',f.from,{type:'date'});
     h+=d8Fld('계약 종료일','d9c14To',f.to,{type:'date'});
     h+=d8Fld('서비스 유형','d9c14Svc',f.svc,{select:svcSel});
@@ -14679,7 +14814,7 @@ function drawDoc9Plan(cv){
   var prof=d9ProfOf(D9.code);
   var W=1654,H=2339,M=110,CW=W-M*2,lw=228;
   cv.width=W; cv.height=H;
-  var y=d8DocBase(ctx,'개인별서비스지원계획서','[별첨 제4호] · 발달장애인 주간활동서비스','별첨 제4호');
+  var y=d8DocBase(ctx,'개인별서비스지원계획서','[별첨 제4호] · 발달장애인 '+svcTitle(),'별첨 제4호');
   var rows=[
     [{t:'이용자',w:lw,fill:'#f1f0ea',bold:true},{t:d9Person(D9.code),w:300,align:'left'},
      {t:'서비스 유형',w:lw,fill:'#f1f0ea',bold:true},{t:d9SvcLabel(doc.svc),w:CW-lw*2-300,align:'left'}],
@@ -14718,7 +14853,7 @@ function drawDoc9Eval(cv){
   var prof=d9ProfOf(D9.code);
   var W=1654,H=2339,M=110,CW=W-M*2,lw=228;
   cv.width=W; cv.height=H;
-  var y=d8DocBase(ctx,'서 비 스 평 가 서','[별첨 제5호] · 발달장애인 주간활동서비스','별첨 제5호');
+  var y=d8DocBase(ctx,'서 비 스 평 가 서','[별첨 제5호] · 발달장애인 '+svcTitle(),'별첨 제5호');
   var rows=[
     [{t:'이용자',w:lw,fill:'#f1f0ea',bold:true},{t:d9Person(D9.code),w:300,align:'left'},
      {t:'서비스 유형',w:lw,fill:'#f1f0ea',bold:true},{t:d9SvcLabel(doc.svc),w:CW-lw*2-300,align:'left'}],
@@ -14771,7 +14906,7 @@ function drawDoc9Cons(cv,key){
   var W=1654,H=2339,M=110,CW=W-M*2,lw=250,hw=(CW-lw*2)/2;
   cv.width=W; cv.height=H;
   var title=(key==='c14')?'이 용 계 약 서':((key==='c15')?'개인정보 수집·이용 동의서':((key==='c26')?'응 급 처 치 동 의 서':'이용자 정보제공서'));
-  var y=d8DocBase(ctx,title,'[서식 '+def.no+'] · 발달장애인 주간활동서비스','서식 '+def.no);
+  var y=d8DocBase(ctx,title,'[서식 '+def.no+'] · 발달장애인 '+svcTitle(),'서식 '+def.no);
   var dateStr=(trimS(f.signedAt)?d8DateKo(f.signedAt):d8DateKo(d9Today()));
 
   if(key==='c14'){
@@ -14783,9 +14918,9 @@ function drawDoc9Cons(cv,key){
        {t:'작성일',w:lw,fill:'#f1f0ea',bold:true},{t:d8DateK(f.signedAt||d9Today()),w:hw,align:'left'}]
     ],66);
     y+=24;
-    y=d8Para(ctx,'위밀리 동백점 특수지원센터(이하 "기관")와 이용자 '+d9NameOnly(D9.code)+'의 보호자는 발달장애인 주간활동서비스 이용에 관하여 다음과 같이 계약한다.',M,y+6,CW,20,4);
+    y=d8Para(ctx,'위밀리 동백점 특수지원센터(이하 "기관")와 이용자 '+d9NameOnly(D9.code)+'의 보호자는 발달장애인 '+svcTitle()+' 이용에 관하여 다음과 같이 계약한다.',M,y+6,CW,20,4);
     y+=26;
-    y=d8Para(ctx,'제1조(서비스 내용) 기관은 이용자에게 주간활동서비스 '+d9SvcLabel(f.svc)+'을 제공하고, 활동계획에 따라 지역사회 활동과 프로그램을 지원한다.',M,y,CW,19,4);
+    y=d8Para(ctx,'제1조(서비스 내용) 기관은 이용자에게 '+svcTitle()+' '+d9SvcLabel(f.svc)+'을 제공하고, 활동계획에 따라 지역사회 활동과 프로그램을 지원한다.',M,y,CW,19,4);
     y+=20;
     y=d8Para(ctx,'제2조(이용 기간) 계약 기간은 '+(f.from?d8DateK(f.from):'-')+'부터 '+(f.to?d8DateK(f.to):'-')+'까지로 하며, 기간 만료 전 상호 합의로 갱신할 수 있다.',M,y,CW,19,4);
     y+=20;
@@ -14803,7 +14938,7 @@ function drawDoc9Cons(cv,key){
       [{t:'동의일',w:lw,fill:'#f1f0ea',bold:true},{t:(trimS(f.date)?d8DateK(f.date):'-'),w:CW-lw,align:'left'}]
     ],66);
     y+=26;
-    y=d8Para(ctx,'1. 수집·이용 목적 : 주간활동서비스 제공, 이용자 관리, 서비스 정산 및 사후관리',M,y,CW,19,3);
+    y=d8Para(ctx,'1. 수집·이용 목적 : '+svcTitle()+' 제공, 이용자 관리, 서비스 정산 및 사후관리',M,y,CW,19,3);
     y+=16;
     y=d8Para(ctx,'2. 수집 항목 : 성명, 생년월일, 장애 유형·정도, 보호자 연락처, 서비스 이용 기록',M,y,CW,19,3);
     y+=16;
@@ -14862,7 +14997,7 @@ function drawDoc9Acc(cv,id){
   if(!hit) return false;
   var W=1654,H=2339,M=110,CW=W-M*2,lw=250,hw=(CW-lw*2)/2;
   cv.width=W; cv.height=H;
-  var y=d8DocBase(ctx,'사 고 보 고 서','[서식 제27호] · 발달장애인 주간활동서비스','서식 제27호');
+  var y=d8DocBase(ctx,'사 고 보 고 서','[서식 제27호] · 발달장애인 '+svcTitle(),'서식 제27호');
   y=exTable(ctx,M,y,CW,[
     [{t:'보고번호',w:lw,fill:'#f1f0ea',bold:true},{t:hit.id,w:hw,align:'left',mono:true},
      {t:'발생 일시',w:lw,fill:'#f1f0ea',bold:true},{t:d9WhenKo(hit.when),w:hw,align:'left'}],
@@ -14998,7 +15133,7 @@ function onDoc9Input(ev){
     if(!D9CONS) D9CONS=consent9Blank();
     var key='c'+c[1], f=D9CONS[key], fld=c[2];
     if(!f) return false;
-    if(fld==='Svc') f.svc=(v==='ext'||v==='after')?v:'basic';
+    if(fld==='Svc') f.svc=modeIsAfter()?'after':((v==='ext'||v==='after')?v:'basic');
     else f[fld.charAt(0).toLowerCase()+fld.slice(1)]=v;
     return true;
   }
@@ -15327,8 +15462,8 @@ function onExpChange(ev){
     var eg=(t.getAttribute&&t.getAttribute('data-eg'))||'';
     if(eg==='receiptImgs'||eg==='itemImgs'){ expAddFiles(t.files,eg); return true; }
   }
-  if(t.id==='expRateOne'||t.id==='expRateTwo'||t.id==='expRateThree'){
-    expSetRate(t.id==='expRateOne'?'one':(t.id==='expRateTwo'?'two':'three'),t.value);
+  if(t.id==='expRateOne'||t.id==='expRateTwo'||t.id==='expRateThree'||t.id==='expRateFour'){
+    expSetRate(t.id==='expRateOne'?'one':(t.id==='expRateTwo'?'two':(t.id==='expRateFour'?'four':'three')),t.value);
     return true;
   }
   if(t.id==='expManual'){ expSetManual(t.value); return true; }
@@ -15438,7 +15573,7 @@ function ccHasData(){
     if(typeof localStorage.length==='number'&&typeof localStorage.key==='function'){
       for(var i=0;i<localStorage.length;i++){
         var k=localStorage.key(i)||'';
-        if(k.indexOf(STORE)===0) return true;
+        if(isAppKey(k)) return true;   /* 방과후 모드에서도 센터가 이미 설정된 것으로 본다 */
       }
       return false;
     }
@@ -15949,20 +16084,33 @@ function d10MonthList(a,b){
 
 /* ── 저장값 열쇠 (읽기 전용) ── */
 function d10Keys(){
+  /* 주간·방과후 두 저장소를 모두 담는다 — 백업 파일 하나로 둘 다 살릴 수 있게 */
   try{
     if(typeof localStorage.length==='number'&&typeof localStorage.key==='function'){
       var out=[], n=localStorage.length;
       for(var i=0;i<n;i++){
         var k=localStorage.key(i)||'';
-        if(k.indexOf(STORE)===0) out.push(k);
+        if(isAppKey(k)) out.push(k);
       }
       return out.sort();
     }
   }catch(e){}
   return d10KeysFallback();
 }
-/* localStorage.key()를 쓸 수 없는 곳: 앱이 쓰는 열쇠 이름을 직접 확인한다 */
+/* localStorage.key()를 쓸 수 없는 곳: 앱이 쓰는 열쇠 이름을 직접 확인한다.
+   두 저장소를 차례로 훑는다(STORE를 잠시 바꿔 같은 점검을 한 번 더 한다). */
 function d10KeysFallback(){
+  var out=[], seen={}, keep=STORE;
+  appPrefixes().forEach(function(pre){
+    STORE=pre;
+    try{
+      d10KeysFallbackOne().forEach(function(k){ if(!seen[k]){ seen[k]=1; out.push(k); } });
+    }catch(e){}
+  });
+  STORE=keep;
+  return out.sort();
+}
+function d10KeysFallbackOne(){
   var out=[], seen={};
   function add(k){ if(!k||seen[k]) return; seen[k]=1; if(lsGet(k)!==null) out.push(k); }
   ['centercfg','codes','groups','staff','staffdoc8','partner8','vehicles','mon7cfg','accident9','staffplan']
@@ -16745,13 +16893,13 @@ function d10ParseBackup(text){
   }
   var keys={}, n=0, bad=0, skip=0, over=0;
   Object.keys(map).forEach(function(k){
-    if(k.indexOf(STORE)!==0){ skip++; return; }
+    if(!isAppKey(k)){ skip++; return; }
     var v=map[k];
     if(typeof v!=='string'){ bad++; return; }
     keys[k]=v; n++;
   });
   if(bad) return {ok:false,err:'값이 문자열이 아닌 항목이 '+bad+'개 있어 복원할 수 없습니다.'};
-  if(!n) return {ok:false,err:'wemily.v1.* 저장값이 없습니다.'};
+  if(!n) return {ok:false,err:'wemily 저장값(wemily.v1.* · wemily.after.v1.*)이 없습니다.'};
   Object.keys(keys).forEach(function(k){ if(lsGet(k)!==null) over++; });
   return {ok:true,keys:keys,count:n,over:over,skip:skip,app:app,exportedAt:exportedAt,
     label:(exportedAt?exportedAt+' 백업':'백업 파일')};
@@ -16870,6 +17018,7 @@ function tdayLabel(date){
 }
 /* 그 이용자의 서비스 유형 — 2호 선택값 → 같은 달 그룹 계획의 유형 → 기본형 */
 function tdaySvcKeyAt(code,date){
+  if(modeIsAfter()) return 'after';
   var ym=date.slice(0,7);
   var k=lsGet(STORE+'svc.'+code+'.'+ym);
   if(SERVICES[k]) return k;
@@ -17401,6 +17550,9 @@ function ensureOverlays(){
   }catch(e){}
 }
 function boot(){
+  /* 저장된 서비스 모드(🌞/🎒)를 먼저 읽어 열쇠 접두어를 맞춘다 — 읽기만 하고 저장하지 않는다 */
+  try{ var m0=lsGet(MODE_KEY); SVC_MODE=(m0==='after')?'after':'week'; }catch(e){ SVC_MODE='week'; }
+  applyStore();
   wmLogoLoad();
   ensureOverlays();
   var c=ssGet('code'); if(c) state.code=c;
@@ -17464,6 +17616,7 @@ boot();
     <div class="wmmsg" id="wmCfgMsg"></div>
     <p class="wmhint">· 시트에서 [확장 프로그램 → Apps Script]에 <b>Code.gs</b>를 붙여넣고 <b>웹 앱</b>으로 배포하면 나오는 주소입니다.<br>
       · 저장한 URL·PIN은 이 기기 브라우저에만 보관되고, 구글 시트에는 기록 내용만 저장됩니다.<br>
+      · 주간활동·방과후활동 기록 모두 같은 시트로 동기화됩니다(저장 열쇠만 다릅니다).<br>
       · 기록은 이 기기에 먼저 저장된 뒤 서버로 전송되므로, 잠시 인터넷이 끊겨도 입력한 내용은 남습니다.</p>
   </div>
 </div>
@@ -17515,7 +17668,12 @@ function rawGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null;
 function rawSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
 function rawDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
 function storePrefix(){ return window.__WM_STORE || DEF_STORE; }
-function isKey(k){ return String(k).indexOf(storePrefix())===0; }
+/* 동기화 대상 = 주간(wemily.v1.*) + 방과후(wemily.after.v1.*) 두 저장소.
+   화면이 어느 모드에 있든 두 저장소의 값을 모두 서버에 올리고 내려받는다. */
+var APP_PREFIXES=[DEF_STORE,'wemily.after.v1.'];
+function isKey(k){ k=String(k==null?'':k);
+  for(var i=0;i<APP_PREFIXES.length;i++){ if(k.indexOf(APP_PREFIXES[i])===0) return true; }
+  return false; }
 function canSync(){ return !!(cfg.api && cfg.pin && unlocked); }
 function two(n){ return (n<10?'0':'')+n; }
 function fmtTime(ts){ if(!ts) return '—'; var d=new Date(ts); return (d.getMonth()+1)+'/'+d.getDate()+' '+two(d.getHours())+':'+two(d.getMinutes()); }
