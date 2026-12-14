@@ -4,7 +4,7 @@
 기기에 먼저 저장된 뒤 Google 스프레드시트로 동기화됩니다.
 
 - 앱 주소: <https://tuckdolee-cpu.github.io/wemily-log/>
-- 구성 파일: `index.html` 단일 파일 (외부 빌드·라이브러리 없음)
+- 구성: `index.html` + `css/style.css` + `js/*.js` (빌드 도구·외부 라이브러리 없음)
 - 저장 방식: 브라우저 localStorage → 서버(Google Apps Script) 미러
 - 수정한 파일을 `main` 브랜치에 올리면 GitHub Pages에 그대로 반영됩니다.
 
@@ -77,6 +77,47 @@ PIN은 이 저장소에 들어 있지 않습니다. 앱은 PIN을 기기 브라�
 기록은 먼저 기기에 저장되므로 인터넷이 끊겨도 입력한 내용은 남습니다. 다시 연결되면
 대기 중인 변경이 서버로 전송됩니다. 여러 기기에서 동시에 고칠 때는 ☁️ → **새로고침**으로
 서버 내용을 먼저 받아오는 것을 권장합니다.
+
+## 소스 구조
+
+한 파일에 몰려 있던 코드를 기능별 모듈로 나눴습니다. **동작·저장값·열쇠 이름은 하나도 바뀌지 않았고**,
+함수 이름도 그대로라 예전 코드·서식·저장값이 그대로 이어집니다.
+
+```
+wemily-log/
+├── index.html              화면 뼈대(HTML) — CSS·JS는 파일로 불러옵니다
+├── css/
+│   └── style.css           전체 스타일 (PIN 잠금·서버 동기화 화면 스타일 포함)
+├── js/
+│   ├── storage.js          기준값·서비스 모드 접두어·유틸·저장소·전역 상태·그룹·제공인력·서비스 유형·공용 UI
+│   ├── calculator.js       시간·금액 계산 (인정시간·일지 집계·그룹단가·연도별 단가·금액 서식)
+│   ├── auth.js             사용자 권한 (제공인력/전담관리 전환·탭 배치·전담관리 비밀번호 SHA-256)
+│   ├── plan.js             1호 활동계획 · 활동 등록 · 활동별 주차별 활동
+│   ├── log.js              2호 활동일지 · 그룹 일괄 출석·송영 · 월간 전체 현황 · ⚡ 오늘 할 일
+│   ├── evaluation.js       5호 월말평가 · 학부모 알림장
+│   ├── documents.js        3·4·6·7·8·9·10호 · 센터 초기 설정 · 서식 제13호 · 출력 · 앱 시작(boot)
+│   └── sync.js             서버 동기화 계층 (Apps Script /exec · PIN 잠금 화면)
+├── scripts/
+│   └── build_single.py     피클 미니앱용 단일 HTML 합본 생성
+└── tests/
+    ├── ui_checks.py        화면이 뜨고 오류·가로 넘침이 없는지 점검 (Playwright)
+    └── diff_old_new.py     리팩토링 전 파일과 화면·저장값 1:1 비교 (Playwright)
+```
+
+- 불러오는 순서: `storage → calculator → auth → plan → log → evaluation → documents → sync`.
+  앱 시작(`boot()`)은 로드 순서상 마지막 앱 모듈인 `documents.js` 끝에서 한 번 부릅니다.
+- 캐시 방지: `<link>`·`<script>` 주소 뒤에 `?v=YYYYMMDD`를 붙였습니다. 파일을 고치면 이 값을 함께 올리세요.
+- 미니앱(피클)은 같은 소스를 `python3 scripts/build_single.py` 로 합쳐 단일 `index.html`로 씁니다.
+  미니앱에는 PIN 잠금 창·서버 동기화가 없고(`ADMIN_PIN_ENABLED=false`), 그 차이만 다릅니다.
+
+### 검증
+
+```bash
+python3 tests/ui_checks.py            # 웹앱 점검 (모바일 390×844 · PC 1280×800)
+python3 tests/ui_checks.py --mini     # 미니앱 단일 파일 점검
+python3 tests/ui_checks.py --url https://tuckdolee-cpu.github.io/wemily-log/   # 라이브 점검
+python3 scripts/build_single.py --check   # 미니앱 파일이 소스와 같은지 확인
+```
 
 ## 문제 해결
 
