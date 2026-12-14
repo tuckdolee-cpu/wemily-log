@@ -239,6 +239,8 @@ input,textarea{font:inherit;color:inherit}
 .gvtype{flex:none;font-size:10.5px}
 .provnone{font-size:9.5px;color:var(--ink3);line-height:1.4}
 .ccsr .ccmeta{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+.ccsr .ccmeta > select:only-child{grid-column:1/-1;justify-self:start}
+.gprovhint{margin:4px 0 0}
 .ccsr .ccprovsel,.ccsr .ccvt{min-height:36px;font-size:11.5px}
 /* 2호 시트 빠른 선택 칩 */
 .provchips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
@@ -2262,7 +2264,7 @@ body:has(#tdaywrap:not([hidden])) .toast{bottom:calc(78px + env(safe-area-inset-
         <label class="d13f"><span>작성일자</span><input id="d13Date" maxlength="24" aria-label="작성일자"></label>
       </div>
       <label class="d13f"><span>축소 사유</span><input id="d13Cut" maxlength="48" aria-label="계획시간 축소 사유" placeholder="수급시간보다 적을 때만 적으면 됩니다"></label>
-      <button class="cta d13print" id="d13PrintBtn">🖨️ [서식 제13호] 이미지 출력</button>
+      <button class="cta d13print" id="d13PrintBtn">👁 [서식 제13호] 미리보기</button>
       <p class="fine d13fine">1호 계획과 2호 기록을 보건복지부 서식 그대로 옮겨 1~31일을 담고, 활동계획·활동기록은 한 줄에 활동 하나씩 적습니다 · 서비스 제공자는 날짜별로 2호 활동일지에 직접 적은 이름만 들어갑니다(비우면 빈칸) · 이미지 저장·공유·인쇄</p>
       <div id="d13DocMain"></div>
       <div class="tfoot" id="d13DocFoot"></div>
@@ -2318,7 +2320,7 @@ body:has(#tdaywrap:not([hidden])) .toast{bottom:calc(78px + env(safe-area-inset-
       <p class="tiny">날짜를 누르면 <b>2교시(기본형)·3교시(확장형)</b> 활동을 입력하는 창이 열립니다. 각 교시의 시간은 요일별 고정 틀에서 가져옵니다.</p>
       <div class="pacts">
         <button class="pbtn" id="pPrevToggle">👁 계획표 미리보기</button>
-        <button class="pbtn primary" data-print="1">🖨️ 시간표 출력</button>
+        <button class="pbtn primary" data-print="1">👁 시간표 미리보기</button>
       </div>
     </section>
 
@@ -2416,7 +2418,7 @@ body:has(#tdaywrap:not([hidden])) .toast{bottom:calc(78px + env(safe-area-inset-
       <div class="pvhead"><span class="pb2">1교시 · 점심시간 · 2교시(기본형) · 3교시(확장형)</span></div>
       <div id="pPrev"></div>
       <div class="pacts">
-        <button class="pbtn wide primary" data-print="1">🖨️ 예쁜 시간표 출력 (이미지 저장·공유)</button>
+        <button class="pbtn wide primary" data-print="1">👁 예쁜 시간표 미리보기</button>
       </div>
     </section>
 
@@ -2481,7 +2483,7 @@ body:has(#tdaywrap:not([hidden])) .toast{bottom:calc(78px + env(safe-area-inset-
     </section>
 
     <section class="card">
-      <button class="cta" id="trPrintBtn" style="margin-top:0">🖨️ 송영현황 출력 (이미지 저장·공유)</button>
+      <button class="cta" id="trPrintBtn" style="margin-top:0">👁 송영현황 미리보기</button>
       <p class="fine">서식 그대로 이미지로 만들어 저장·공유하거나 인쇄합니다 · 이름은 가명 코드로 표시됩니다</p>
     </section>
 
@@ -2535,7 +2537,7 @@ body:has(#tdaywrap:not([hidden])) .toast{bottom:calc(78px + env(safe-area-inset-
     </section>
 
     <section class="card">
-      <button class="cta" id="vPrintBtn" style="margin-top:0">🖨️ 차량운행 일지 출력 (이미지 저장·공유)</button>
+      <button class="cta" id="vPrintBtn" style="margin-top:0">👁 차량운행 일지 미리보기</button>
       <p class="fine">2호 등·하교 기록과 3호 차량 배정을 그대로 옮겨 서식 이미지로 만듭니다</p>
     </section>
 
@@ -2595,7 +2597,7 @@ body:has(#tdaywrap:not([hidden])) .toast{bottom:calc(78px + env(safe-area-inset-
     <section class="card">
       <div class="evexport">
         <button class="evbtn" id="evCopy">📋 알림장 텍스트 복사</button>
-        <button class="evbtn primary" id="evPrint">🖨️ 알림장 이미지 출력</button>
+        <button class="evbtn primary" id="evPrint">👁 알림장 미리보기</button>
       </div>
       <p class="fine" id="evCopyNote">복사한 문구는 메신저·문자에 그대로 붙여 넣을 수 있습니다.</p>
     </section>
@@ -3741,9 +3743,7 @@ function renderProvBar(){
 function provPickHTML(code,mode){
   code=normCode(code); mode=(mode==='cc')?'cc':'g';
   var provs=getProviders(), cur=provOfCode(code);
-  if(!provs.length){
-    return '<span class="provnone">제공인력 없음 — ⚙️ 센터 초기 설정에서 등록</span>';
-  }
+  if(!provs.length) return '';   /* 명단이 없으면 칸을 그리지 않고 위 안내로 대신한다 */
   var cls=(mode==='cc')?'ccprovsel':'gprovsel';
   var attr=(mode==='cc')?'data-ccprovsel':'data-gprovsel';
   var o='<option value="">담당 없음</option>';
@@ -5225,6 +5225,9 @@ function renderPGroupsPanel(){
     h+='</div>';
     /* 이용자마다 담당 제공인력(배정, 최대 3명) · 바우처 유형 — 배정은 화면 필터용이고 서식에 자동으로 들어가지 않는다 */
     if(g.members.length){
+      if(!getProviders().length){
+        h+='<p class="gempty gprovhint">담당 제공인력은 ⚙️ 센터 초기 설정 → 제공인력에서 등록한 뒤 여기서 배정합니다. 바우처 유형은 지금 바로 정할 수 있습니다.</p>';
+      }
       h+='<div class="gprovs">';
       g.members.forEach(function(c){
         h+='<div class="gprovr"><b>'+esc(c)+vtypeTag(c)+'</b>'+
@@ -6261,7 +6264,8 @@ function onPlanClick(ev){
     return true;
   }
   if(ev.target.closest('[data-print]')){
-    if(openPoster()) savePoster();
+    /* 미리보기만 연다 — 파일은 미리보기 안의 [이미지 저장]을 눌렀을 때만 저장한다 */
+    openPoster();
     return true;
   }
   if(ev.target.closest('#posterClose')){ closePoster(); return true; }
@@ -6962,7 +6966,7 @@ function onTrClick(ev){
   }
   if(ev.target.closest('[data-addcode]')){ addCode(); return true; }
   if(ev.target.closest('#trPSave')){ trSavePrice(); return true; }
-  if(ev.target.closest('#trPrintBtn')){ if(openTrDoc()) saveTrDoc(); return true; }
+  if(ev.target.closest('#trPrintBtn')){ openTrDoc(); return true; }
   if(ev.target.closest('#trClose')){ closeTrDoc(); return true; }
   if(ev.target.closest('#trSave')){ saveTrDoc(); return true; }
   if(ev.target.closest('#trPrint')){ printTrDoc(); return true; }
@@ -7599,7 +7603,7 @@ function onVehClick(ev){
     return true;
   }
   if(ev.target.closest('#vDel')){ removeVehicle(state.veh); renderVeh(); return true; }
-  if(ev.target.closest('#vPrintBtn')){ if(openVehDoc()) saveVehDoc(); return true; }
+  if(ev.target.closest('#vPrintBtn')){ openVehDoc(); return true; }
   if(ev.target.closest('#vClose')){ closeVehDoc(); return true; }
   if(ev.target.closest('#vSave')){ saveVehDoc(); return true; }
   if(ev.target.closest('#vPrint')){ printVehDoc(); return true; }
@@ -8313,7 +8317,7 @@ function onEvalClick(ev){
     return true;
   }
   if(ev.target.closest('#evCopy')){ evCopyNow(); return true; }
-  if(ev.target.closest('#evPrint')){ if(openEvalDoc()) saveEvalDoc(); return true; }
+  if(ev.target.closest('#evPrint')){ openEvalDoc(); return true; }
   if(ev.target.closest('#evClose')){ closeEvalDoc(); return true; }
   if(ev.target.closest('#evSave')){ saveEvalDoc(); return true; }
   if(ev.target.closest('#evPrintBtn')){ printEvalDoc(); return true; }
@@ -9344,7 +9348,7 @@ function printD13Doc(){
 
 function onD13Click(ev){
   if(!ev||!ev.target||!ev.target.closest) return false;
-  if(ev.target.closest('#d13PrintBtn')){ if(openD13Doc()) saveD13Doc(); return true; }
+  if(ev.target.closest('#d13PrintBtn')){ openD13Doc(); return true; }
   if(ev.target.closest('#d13Close')){ closeD13Doc(); return true; }
   if(ev.target.closest('#d13Save')){ saveD13Doc(); return true; }
   if(ev.target.closest('#d13Print')){ printD13Doc(); return true; }
