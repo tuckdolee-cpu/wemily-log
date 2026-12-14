@@ -2032,12 +2032,6 @@ textarea::placeholder{color:var(--ink3);opacity:.85}
 .tdbadge p b{font-family:var(--mono);font-size:11.5px;color:var(--accentInk)}
 .tdbadge .bar{height:4px;border-radius:3px;background:var(--rule2);overflow:hidden}
 .tdbadge .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
-.tdctrl .row+.row{margin-top:7px}
-.tdctrl .lbl em{font-style:normal;font-weight:500;color:var(--ink3);font-size:9.5px;margin-left:3px}
-.tdhint{margin-top:8px;padding:7px 9px;border:1px dashed var(--rule);border-radius:9px;background:var(--page2);font-size:11px;color:var(--ink2);line-height:1.5}
-.tdhint b{color:var(--accentInk)}
-.tdhint .tdtags{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
-.tdhint .tdtags span{font-size:10px;padding:1px 6px;border-radius:999px;background:var(--accentBg);color:var(--accentInk);border:1px solid var(--accent)}
 .tdquick{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0 0}
 .tdquick>button{flex:1 1 46%;min-height:44px;display:grid;place-items:center;padding:6px 8px;line-height:1.28;font-size:11.5px;font-weight:700;border:1px solid var(--rule);border-radius:11px;background:var(--page);box-shadow:var(--shadow);text-align:center}
 .tdquick>button:active{background:var(--accentBg);border-color:var(--accent)}
@@ -2071,7 +2065,6 @@ textarea::placeholder{color:var(--ink3);opacity:.85}
 .tdrow:last-child{border-bottom:0}
 .tdper{flex:none;width:36px;font-size:9.5px;font-weight:700;color:var(--ink3);letter-spacing:-.02em}
 .tdact{flex:none;max-width:36%;font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tdact .tag{font-style:normal;font-size:8.5px;font-weight:700;color:var(--accentInk);background:var(--accentBg);border-radius:4px;padding:0 3px;margin-left:3px;vertical-align:1px}
 .tdrow input{flex:1;min-width:0;border:0;border-bottom:1px solid var(--rule);background:transparent;padding:5px 1px;font-size:12px;color:var(--ink)}
 .tdrow input::placeholder{color:var(--ink3)}
 .tdrow input:focus{outline:0;border-bottom-color:var(--accent)}
@@ -3024,8 +3017,6 @@ body:has(#tdaywrap:not([hidden])) .toast{bottom:calc(78px + env(safe-area-inset-
 
   <section class="card tdctrl">
     <div class="row"><span class="lbl">그룹</span><div class="pills" id="tdGroups"></div></div>
-    <div class="row"><span class="lbl">선생님 <em>담당 활동 참고</em></span><div class="pills" id="tdStaff"></div></div>
-    <div id="tdStaffHint" hidden></div>
   </section>
 
   <div class="tdquick">
@@ -17452,11 +17443,10 @@ function onD10Change(ev){
    → 2호(서식 제13호)·3호 송영·4호 차량·7호 모니터링이 이 값을 그대로 읽는다.
    지킴: 화면을 열기만 해서는 localStorage에 아무 값도 쓰지 않는다(초안은 메모리에만).
          저장은 '✅ 오늘 할 일 일괄 저장'이나 카드의 '이 카드 저장'을 눌렀을 때만. */
-var TDAY={date:'',gid:'',stid:'',protect:true,cards:[],stamp:'',built:false,overAsk:0,inf:null,drafts:{},builtDate:''};
+var TDAY={date:'',gid:'',protect:true,cards:[],stamp:'',built:false,overAsk:0,drafts:{},builtDate:''};
 (function(){
   var d=ssGet('tdate'); if(/^\d{4}-\d{2}-\d{2}$/.test(String(d||''))) TDAY.date=d;
   var g=ssGet('tgid'); if(g) TDAY.gid=g;
-  var s=ssGet('tstid'); if(s) TDAY.stid=s;
   var p=ssGet('tprot'); if(p==='0') TDAY.protect=false;
 })();
 
@@ -17537,7 +17527,6 @@ function tdayBuild(){
   TDAY.built=true;
   TDAY.builtDate=TDAY.date;
   TDAY.stamp=TDAY.date+'|'+TDAY.gid+'|'+tdayCodes().join(',');
-  TDAY.inf=null;
   TDAY.overAsk=0;
   return TDAY.cards;
 }
@@ -17647,20 +17636,6 @@ function tdayRowsFor(c){
   return out;
 }
 
-/* ── 선생님 담당 활동 참고 ── */
-function tdayStaffInfo(){
-  var s=staffById(TDAY.stid);
-  if(!s) return null;
-  var ym=TDAY.date.slice(0,7), w=String(weekNoInYm(TDAY.date,ym));
-  var sp=readStaffPlan(ym,s.id), weekly=[];
-  Object.keys(sp.acts||{}).forEach(function(big){
-    var det=trimS((sp.acts[big]||{})[w]||'');
-    if(det) weekly.push(big+': '+det);
-  });
-  return {id:s.id,name:s.name||s.id,acts:(s.acts||[]).slice(),weekly:weekly,
-    scope:(sp.scope==='all'?'전체 그룹':(groupNameOf(sp.scope)||sp.scope||''))};
-}
-
 /* ── 빠른 채우기 ── */
 function tdayFill(okOver){
   var tgt=[], skip=0;
@@ -17747,7 +17722,7 @@ function tdaySaveAll(){
 
 /* ── 화면 ── */
 function tdayCardHTML(c){
-  var d=c.d, st=tdayStSel(c), rows=tdayRowsFor(c), sum=statsOf(d), info=tdayStaffInfo();
+  var d=c.d, st=tdayStSel(c), rows=tdayRowsFor(c), sum=statsOf(d);
   var g=groupNameOf(tdayGidOf(c.code));
   var flag=c.dirty?(c.actual?'수정됨':'저장 전'):(c.actual?'저장됨':'미저장');
   var fcls=c.actual&&!c.dirty?' on':(c.dirty?' warm':'');
@@ -17773,12 +17748,8 @@ function tdayCardHTML(c){
     h+='<div class="tdrows">';
     rows.forEach(function(r){
       var p=tdayParts(r.b.t);
-      var mine='';
-      if(info&&p.name){
-        info.acts.forEach(function(a){ if(!mine&&staffIsAct(p.big||p.name,'',a)) mine='1'; });
-      }
       h+='<div class="tdrow"><span class="tdper">'+r.lab+'</span>'+
-         '<b class="tdact">'+esc(p.name||'활동')+(mine?'<i class="tag">담당</i>':'')+'</b>'+
+         '<b class="tdact">'+esc(p.name||'활동')+'</b>'+
          '<input type="text" data-tdcode="'+esc(c.code)+'" data-tddet="'+r.i+'" value="'+esc(p.detail)+'" placeholder="세부내용 입력" aria-label="'+esc((p.name||'활동')+' 세부내용')+'">'+
          '</div>';
     });
@@ -17815,34 +17786,6 @@ function renderTday(){
     gh+='<button class="pill gchip'+(TDAY.gid===g.id?' on':'')+'" data-tdgid="'+esc(g.id)+'">'+esc(g.name)+' <em>'+g.members.length+'</em></button>';
   });
   var eg=$('#tdGroups'); if(eg) eg.innerHTML=gh;
-
-  var sh='', sf=getStaff();
-  if(!sf.length){
-    sh='<span style="font-size:11px;color:var(--ink3)">8호 인력·보험에서 선생님을 등록하면 여기에 표시됩니다.</span>';
-  }else{
-    sh='<button class="pill'+(TDAY.stid?'':' on')+'" data-tdstid="">전체</button>';
-    sf.forEach(function(s){
-      sh+='<button class="pill'+(TDAY.stid===s.id?' on':'')+'" data-tdstid="'+esc(s.id)+'">'+esc(s.name||s.id)+' <em>'+(s.acts||[]).length+'</em></button>';
-    });
-  }
-  var es=$('#tdStaff'); if(es) es.innerHTML=sh;
-
-  var hint=$('#tdStaffHint');
-  if(hint){
-    var info=tdayStaffInfo();
-    hint.hidden=!info;
-    if(info){
-      var tags='';
-      info.acts.forEach(function(a){ tags+='<span>'+esc(a)+'</span>'; });
-      var hh='<div class="tdhint"><b>'+esc(info.name)+'</b> 선생님 · 담당 <span style="color:var(--ink3)">'+esc(info.scope)+'</span>';
-      if(tags) hh+='<span class="tdtags">'+tags+'</span>';
-      else hh+='<div style="margin-top:3px">아직 담당 활동을 고르지 않았습니다.</div>';
-      if(info.weekly.length) hh+='<div style="margin-top:4px">이번 주 담당 세부 — '+esc(info.weekly.join(' · '))+'</div>';
-      hh+='<div style="margin-top:4px;color:var(--ink3)">담당 활동은 활동명 옆에 <b style="color:var(--accentInk)">담당</b> 표시가 붙습니다.</div>';
-      hh+='</div>';
-      hint.innerHTML=hh;
-    }else hint.innerHTML='';
-  }
 
   var n=TDAY.cards.length, m=0, dn=0, fresh=0;
   TDAY.cards.forEach(function(c){ if(c.actual) m++; if(c.dirty) dn++; if(!c.actual&&!c.dirty) fresh++; });
@@ -17905,12 +17848,6 @@ function tdaySetGroup(id){
   TDAY.gid=id; ssSet('tgid',id); TDAY.overAsk=0; tdayBuild(); renderTday();
   return true;
 }
-function tdaySetStaff(id){
-  id=String(id||'');
-  if(id && !staffById(id)) return false;
-  TDAY.stid=id; ssSet('tstid',id); TDAY.inf=null; renderTday();
-  return true;
-}
 
 /* ── 이벤트 ── */
 function onTdayClick(ev){
@@ -17922,8 +17859,6 @@ function onTdayClick(ev){
   if(el){ tdayShift(parseInt(el.getAttribute('data-tdshift'),10)); return true; }
   el=ev.target.closest('[data-tdgid]');
   if(el){ tdaySetGroup(el.getAttribute('data-tdgid')); return true; }
-  el=ev.target.closest('[data-tdstid]');
-  if(el){ tdaySetStaff(el.getAttribute('data-tdstid')); return true; }
   el=ev.target.closest('[data-tdst]');
   if(el){ tdaySetSt(tdayCardOf(el.getAttribute('data-tdcode')),el.getAttribute('data-tdst')); renderTday(); return true; }
   el=ev.target.closest('[data-tdtr]');
