@@ -1071,7 +1071,7 @@ textarea::placeholder{color:var(--ink3);opacity:.85}
 
 /* ══════════ 카테고리 전환 · 6호 센터관리(지출결의·예산) ══════════ */
 #cwrap[hidden],#expPrintArea{display:none!important}
-#mtabs[hidden],#ovBtn[hidden],#mWho[hidden],#expManualWrap[hidden],#expRates[hidden],#expAgg[hidden]{display:none!important}
+#mtabs[hidden],#ovBtn[hidden],#ccBtn[hidden],#mWho[hidden],#expManualWrap[hidden],#expRates[hidden],#expAgg[hidden]{display:none!important}
 .catbar{max-width:560px;margin:0 auto;padding:6px 14px 7px;display:flex;align-items:stretch;gap:4px}
 .catbar .rolesw{flex:none;display:flex;gap:2px;padding:2px;border-radius:11px;background:var(--rule2)}
 .catbar .rolesw button{
@@ -1928,6 +1928,30 @@ body:has(#tdaywrap:not([hidden])) .toast{bottom:calc(78px + env(safe-area-inset-
 #wmLock .wmerr{min-height:17px;margin:10px 0 0;font-size:11px;font-weight:700;color:#e28a76}
 #wmLock .wmlink{margin-top:15px;font:inherit;font-size:11px;color:#8ea79b;text-decoration:underline;
   text-underline-offset:3px;background:none;border:0;cursor:pointer}
+
+/* 전담관리 비밀번호 확인 */
+#admGate{position:fixed;inset:0;z-index:10001;display:grid;place-items:center;padding:20px;
+  background:rgba(8,12,10,.58);font-family:Pretendard,-apple-system,BlinkMacSystemFont,system-ui,'Apple SD Gothic Neo',sans-serif;
+  line-height:1.5;letter-spacing:-.01em}
+#admGate[hidden]{display:none!important}
+#admGate .adg{width:100%;max-width:330px;background:var(--page,#fbfaf5);color:var(--ink,#1b1e1a);
+  border-radius:16px;padding:15px 15px 13px;box-shadow:0 24px 60px -24px rgba(0,0,0,.65)}
+#admGate .adg-h{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+#admGate .adg-h b{font-size:14px;letter-spacing:-.01em}
+#admGate .adg-x{margin-left:auto;width:30px;height:30px;border-radius:9px;border:1px solid var(--rule,#dcd7c7);
+  background:var(--page,#fbfaf5);color:var(--ink2,#565c51);font-size:12px;cursor:pointer}
+#admGate .adg-sub{margin:0 0 11px;font-size:11.5px;color:var(--ink3,#8b9185);letter-spacing:-.01em}
+#admGate label{display:block;font-size:10.5px;font-weight:700;color:var(--ink2,#565c51);margin:0 0 4px}
+#admGate input{width:100%;box-sizing:border-box;height:44px;padding:0 12px;margin:0 0 9px;border-radius:11px;
+  border:1.5px solid var(--rule,#dcd7c7);background:var(--page2,#f4f2e9);color:var(--ink,#1b1e1a);
+  font:inherit;font-size:17px;font-weight:700;letter-spacing:.24em;text-align:center}
+#admGate input:focus{outline:none;border-color:var(--accent,#2f7a5f)}
+#admGate .adg-msg{min-height:16px;margin:2px 0 0;font-size:11px;font-weight:700;color:#c2503a}
+#admGate .adg-msg.ok{color:#2f7a5f}
+#admGate .adg-btns{display:flex;gap:8px;margin-top:9px}
+#admGate .adg-btns button{flex:1;min-height:42px;border-radius:11px;border:1px solid var(--rule,#dcd7c7);
+  background:var(--page,#fbfaf5);color:var(--ink2,#565c51);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+#admGate .adg-btns button.primary{background:var(--accent,#2f7a5f);border-color:var(--accent,#2f7a5f);color:#fff}
 
 #wmCfg{position:fixed;inset:0;z-index:10000;display:flex;align-items:flex-end;justify-content:center;
   background:rgba(8,12,10,.52);font-family:Pretendard,-apple-system,BlinkMacSystemFont,system-ui,'Apple SD Gothic Neo',sans-serif;
@@ -4679,6 +4703,7 @@ function isCenterTab(k){ return k==='exp6'||k==='mon7'||k==='docs8'||k==='docs9'
 function renderTabs(){
   var g=pGroupNow(), h='';
   (PTABS[g]||PTABS.daily).forEach(function(t){
+    if(!roleCanOpen(t.k)) return;
     var on=(t.k==='today')?(state.cat==='today'):(state.cat!=='today'&&state.mode===t.k);
     h+='<button data-ptab="'+t.k+'"'+(isCenterTab(t.k)?(' data-emode="'+t.k+'"'):(' data-mode="'+t.k+'"'))+
        ' class="'+(on?'on':'')+'">'+t.label+'<em>'+t.no+'</em></button>';
@@ -4686,9 +4711,16 @@ function renderTabs(){
   var el=$('#mtabs');
   if(el) el.innerHTML=h;
 }
+function roleGuard(){
+  if(PROLE==='boss') return;
+  if(state.cat==='center'&&state.mode==='docs9') return;
+  if(state.cat==='center'){ state.cat='today'; ssSet('cat','today'); return; }
+  if(state.cat!=='today'&&STAFF_TABS.indexOf(state.mode)<0){ state.mode='log'; ssSet('mode','log'); ssSet('umode','log'); }
+}
 function renderMode(){
+  roleGuard();
   ccOnboard();
-  if(pGroupNow()==='boss'&&PROLE!=='boss'){ PROLE='boss'; ssSet('role','boss'); }
+  var cb=$('#ccBtn'); if(cb) cb.hidden=(PROLE!=='boss');
   var center=(state.cat==='center');
   var today=(state.cat==='today');
   var isPlan=!center&&!today&&(state.mode==='plan'), isTr=!center&&!today&&(state.mode==='tr'), isVeh=!center&&!today&&(state.mode==='veh'), isEv=!center&&!today&&(state.mode==='eval');
@@ -9219,7 +9251,14 @@ function expTotalsOf(ym){
    1순위 매일: 오늘 할 일(30초) · 활동일지(2호) · 차량일지(4호)
    2순위 월간: 활동계획(1호) · 송영현황(3호) · 월말평가(5호) · 지출결의(6호)
    3순위 대표관리: 모니터링(7호) · 이용자서류(9호) · 비치서류(8호) · 연간마감(10호) */
-var PROLE='boss';
+/* 기본 진입은 제공인력. 전담관리(6·7·8·10호·센터 설정)는 비밀번호를 확인해야 올라간다. */
+var PROLE='staff';
+var STAFF_TABS=['today','log','veh','plan','tr','eval','docs9'];
+function roleCanOpen(k){
+  k=String(k||'');
+  if(PROLE==='boss') return true;
+  return STAFF_TABS.indexOf(k)>=0;
+}
 var PGROUPS=[
   {k:'daily',  label:'⚡ 매일',    no:'1순위'},
   {k:'monthly',label:'📅 월간',    no:'2순위'},
@@ -9255,16 +9294,22 @@ function renderCatBar(){
   var el=$('#catBar'); if(!el) return;
   var g=pGroupNow(), h='<div class="rolesw" role="group" aria-label="역할 전환">';
   h+='<button data-prole="staff" class="'+(PROLE==='staff'?'on':'')+'" aria-pressed="'+(PROLE==='staff'?'true':'false')+'">👩‍🏫 제공인력</button>';
-  h+='<button data-prole="boss" class="'+(PROLE==='boss'?'on':'')+'" aria-pressed="'+(PROLE==='boss'?'true':'false')+'">👔 전담관리</button>';
+  h+='<button data-prole="boss" class="'+(PROLE==='boss'?'on':'')+'" aria-pressed="'+(PROLE==='boss'?'true':'false')+'">👔 전담관리'+(PROLE==='boss'?'':' 🔒')+'</button>';
   h+='</div>';
   PGROUPS.forEach(function(x){
-    if(x.k==='boss'&&PROLE!=='boss') return;
+    if(x.k==='boss'&&PROLE!=='boss'){
+      /* 제공인력에게는 9호(이용자서류)만 따로 꺼내 준다 */
+      var on9=(state.cat==='center'&&state.mode==='docs9');
+      h+='<button class="pgrp'+(on9?' on':'')+'" data-ptab="docs9" aria-pressed="'+(on9?'true':'false')+'">📑 이용자서류<em>9호</em></button>';
+      return;
+    }
     h+='<button class="pgrp'+(g===x.k?' on':'')+'" data-pgrp="'+x.k+'" aria-pressed="'+(g===x.k?'true':'false')+'">'+x.label+'<em>'+x.no+'</em></button>';
   });
   el.innerHTML=h;
 }
 function goTab(k){
   k=String(k||'');
+  if(!roleCanOpen(k)){ adminGate(k); return true; }
   if(k==='today'){
     if(state.cat!=='today'){ ssSet('catprev',state.cat); state.cat='today'; ssSet('cat','today'); }
     renderMode();
@@ -9283,7 +9328,6 @@ function goTab(k){
     return true;
   }
   if(isCenterTab(k)){
-    if(k!=='exp6'&&PROLE!=='boss'){ PROLE='boss'; ssSet('role','boss'); }
     state.cat='center'; state.mode=k;
     ssSet('cat','center'); ssSet('mode',k); ssSet('cmode',k);
     renderMode();
@@ -9296,6 +9340,11 @@ function goTab(k){
 function setRole(r,quiet){
   r=(r==='staff')?'staff':'boss';
   if(PROLE===r) return false;
+  /* 전담관리로 올라갈 때는 항상 비밀번호를 받는다. 내려오는 것은 바로. */
+  if(r==='boss'){ adminGate(null); return false; }
+  return doSetRole('staff',quiet);
+}
+function doSetRole(r,quiet){
   PROLE=r; ssSet('role',r);
   if(r==='staff'&&pGroupNow()==='boss'){
     /* 대표관리 탭에 있었다면 월간(마지막 사용 탭)으로 물러난다 */
@@ -9308,10 +9357,131 @@ function setRole(r,quiet){
   if(!quiet) toast(r==='staff'?'👩‍🏫 제공인력 모드 — 매일·월간만 표시':'👔 전담관리 모드 — 센터장 서류까지 모두 표시');
   return true;
 }
+/* ══════════ 🔐 전담관리 비밀번호 ══════════
+   · 비밀번호 자체는 저장하지 않고 SHA-256 해시만 저장한다 (wemily.v1.adminPinHash → 원격 kv_store 동기화).
+   · 해시가 아직 없으면 처음 한 번은 사용자가 직접 정한다. 소스에는 어떤 번호도 들어 있지 않다.
+   · 제공인력으로 내려가는 것은 비밀번호 없이 바로, 올라가는 것만 비밀번호를 받는다. */
+var ADM_KEY='adminPinHash', ADM_SALT='wemily:director:v1:', admMode='', admTarget=null;
+function admHasPin(){ return !!String(lsGet(STORE+ADM_KEY)||''); }
+/* 순수 JS SHA-256 (파일로 열어도·오프라인에서도 동작하도록 crypto.subtle에 기대지 않는다) */
+function sha256Hex(msg){
+  msg=String(msg);
+  function rr(n,x){ return (n>>>x)|(n<<(32-x)); }
+  var K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+         0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+         0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+         0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+         0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+         0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+         0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+         0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  var H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  var bytes=[], i, c;
+  for(i=0;i<msg.length;i++){
+    c=msg.charCodeAt(i);
+    if(c<0x80) bytes.push(c);
+    else if(c<0x800){ bytes.push(0xc0|(c>>6), 0x80|(c&63)); }
+    else if(c<0xd800||c>=0xe000){ bytes.push(0xe0|(c>>12), 0x80|((c>>6)&63), 0x80|(c&63)); }
+    else { i++; c=0x10000+(((c&0x3ff)<<10)|(msg.charCodeAt(i)&0x3ff)); bytes.push(0xf0|(c>>18),0x80|((c>>12)&63),0x80|((c>>6)&63),0x80|(c&63)); }
+  }
+  var l=bytes.length;
+  bytes.push(0x80);
+  while(bytes.length%64!==56) bytes.push(0);
+  var hi=Math.floor(l/0x20000000), lo=(l<<3)>>>0;
+  bytes.push((hi>>>24)&255,(hi>>>16)&255,(hi>>>8)&255,hi&255,(lo>>>24)&255,(lo>>>16)&255,(lo>>>8)&255,lo&255);
+  for(var off=0;off<bytes.length;off+=64){
+    var w=new Array(64);
+    for(i=0;i<16;i++) w[i]=((bytes[off+i*4]<<24)|(bytes[off+i*4+1]<<16)|(bytes[off+i*4+2]<<8)|bytes[off+i*4+3]);
+    for(i=16;i<64;i++){
+      var s0=rr(w[i-15],7)^rr(w[i-15],18)^(w[i-15]>>>3);
+      var s1=rr(w[i-2],17)^rr(w[i-2],19)^(w[i-2]>>>10);
+      w[i]=(w[i-16]+s0+w[i-7]+s1)|0;
+    }
+    var a=H[0],b=H[1],cc2=H[2],d=H[3],e=H[4],f=H[5],g=H[6],hh=H[7];
+    for(i=0;i<64;i++){
+      var S1=rr(e,6)^rr(e,11)^rr(e,25), ch=(e&f)^((~e)&g);
+      var t1=(hh+S1+ch+K[i]+w[i])|0;
+      var S0=rr(a,2)^rr(a,13)^rr(a,22), mj=(a&b)^(a&cc2)^(b&cc2);
+      var t2=(S0+mj)|0;
+      hh=g; g=f; f=e; e=(d+t1)|0; d=cc2; cc2=b; b=a; a=(t1+t2)|0;
+    }
+    H[0]=(H[0]+a)|0; H[1]=(H[1]+b)|0; H[2]=(H[2]+cc2)|0; H[3]=(H[3]+d)|0;
+    H[4]=(H[4]+e)|0; H[5]=(H[5]+f)|0; H[6]=(H[6]+g)|0; H[7]=(H[7]+hh)|0;
+  }
+  var out='';
+  for(i=0;i<8;i++){ var v=H[i]>>>0; out+=('00000000'+v.toString(16)).slice(-8); }
+  return out;
+}
+function admHash(pin){ return sha256Hex(ADM_SALT+String(pin)); }
+function admMsgSet(t,ok){ var m=$('#admMsg'); if(!m) return; m.className='adg-msg'+(ok?' ok':''); m.textContent=t||''; }
+function adminGate(target){
+  admTarget=target||null;
+  adminGateBind();
+  var wrap=$('#admGate'); if(!wrap) return false;
+  admMode=admHasPin()?'enter':'setup';
+  $('#admTitle').textContent = admMode==='setup' ? '🔐 전담관리 비밀번호 설정' : '🔐 전담관리 비밀번호 입력';
+  $('#admSub').textContent = (admMode==='setup')
+    ? '전담관리는 지출·모니터링·비치서류·연간마감처럼 센터 전체 기록을 다룹니다. 쓸 비밀번호를 지금 정해 주세요. (해시만 저장되고 기기끼리 동기화됩니다)'
+    : '전담관리 메뉴(6·7·8·10호·센터 설정)를 쓰려면 비밀번호가 필요합니다.';
+  $('#admOk').textContent = admMode==='setup' ? '설정하고 전담관리로' : '확인';
+  var cw=$('#admConfirmWrap'); if(cw) cw.hidden=(admMode!=='setup');
+  var p1=$('#admPin'), p2=$('#admPin2');
+  if(p1) p1.value=''; if(p2) p2.value='';
+  admMsgSet('');
+  wrap.hidden=false;
+  try{ if(p1) p1.focus(); }catch(e){}
+  return true;
+}
+function adminGateClose(){ var w=$('#admGate'); if(w) w.hidden=true; admTarget=null; admMsgSet(''); }
+function adminGateSubmit(){
+  var p1=$('#admPin'), p2=$('#admPin2');
+  var pin=String((p1&&p1.value)||'').replace(/\D/g,'');
+  var pin2=String((p2&&p2.value)||'').replace(/\D/g,'');
+  if(admMode==='setup'){
+    if(pin.length<4||pin.length>8){ admMsgSet('숫자 4~8자리로 정해 주세요.'); return false; }
+    if(pin!==pin2){ admMsgSet('두 번 입력한 번호가 다릅니다.'); return false; }
+    lsSet(STORE+ADM_KEY,admHash(pin));
+    var t1=admTarget; admTarget=null;
+    var w1=$('#admGate'); if(w1) w1.hidden=true; admMsgSet('');
+    doSetRole('boss',true);
+    toast('👔 전담관리 비밀번호를 저장했습니다 — 다음부터는 이 번호로 열립니다');
+    if(typeof t1==='string'&&t1) navigateAfterGate(t1);
+    return true;
+  }
+  if(!pin){ admMsgSet('비밀번호를 입력해 주세요.'); return false; }
+  if(admHash(pin)!==admHasPin()){
+    admMsgSet('비밀번호가 맞지 않습니다. 다시 입력해 주세요.');
+    if(p1) p1.value='';
+    try{ if(p1) p1.focus(); }catch(e){}
+    return false;
+  }
+  var t2=admTarget; admTarget=null;
+  var w2=$('#admGate'); if(w2) w2.hidden=true; admMsgSet('');
+  doSetRole('boss',true);
+  toast('👔 전담관리 모드 — 센터장 서류까지 모두 표시');
+  if(typeof t2==='string'&&t2) navigateAfterGate(t2);
+  return true;
+}
+function navigateAfterGate(t){
+  if(t==='cc'){ ccOpen(); return true; }
+  return goTab(t);
+}
+function adminGateBind(){
+  var w=$('#admGate'); if(!w||w.getAttribute('data-bound')==='1') return;
+  w.setAttribute('data-bound','1');
+  var x=$('#admX'); if(x) x.addEventListener('click',adminGateClose);
+  var c=$('#admCancel'); if(c) c.addEventListener('click',adminGateClose);
+  var ok=$('#admOk'); if(ok) ok.addEventListener('click',adminGateSubmit);
+  ['admPin','admPin2'].forEach(function(id){
+    var el=$('#'+id); if(!el) return;
+    el.addEventListener('keydown',function(ev){ if(ev.key==='Enter'){ ev.preventDefault(); adminGateSubmit(); } });
+    el.addEventListener('input',function(){ this.value=String(this.value||'').replace(/\D/g,'').slice(0,8); admMsgSet(''); });
+  });
+}
 function goGroup(g){
   g=String(g||'');
   if(!PTABS[g]) return false;
-  if(g==='boss'&&PROLE!=='boss'){ PROLE='boss'; ssSet('role','boss'); }
+  if(g==='boss'&&PROLE!=='boss') return goTab('docs9');
   if(pGroupNow()===g){ renderMode(); return true; }
   var last=ssGet('pt_'+g), tab='';
   (PTABS[g]||[]).forEach(function(t){ if(t.k===last) tab=t.k; });
@@ -14631,7 +14801,9 @@ function onExpClick(ev){
   el=ev.target.closest('[data-ucat]');
   if(el){ setCat(el.getAttribute('data-ucat')); return true; }
   el=ev.target.closest('[data-emode]');
-  if(el){ if(state.cat==='center'){ var em=el.getAttribute('data-emode'); state.mode=(em==='mon7'||em==='docs8'||em==='docs9'||em==='d10')?em:'exp6'; ssSet('mode',state.mode); ssSet('cmode',state.mode); renderMode(); } return true; }
+  if(el){ if(state.cat==='center'){ var em=el.getAttribute('data-emode');
+      if(!roleCanOpen(em)){ adminGate(em); return true; }
+      state.mode=(em==='mon7'||em==='docs8'||em==='docs9'||em==='d10')?em:'exp6'; ssSet('mode',state.mode); ssSet('cmode',state.mode); renderMode(); } return true; }
   if(ev.target.closest('#expAdd')){ expNew(); return true; }
   if(ev.target.closest('#expFormClose')||ev.target.closest('#expFormCancel')){ closeExpForm(); return true; }
   if(ev.target.closest('#expFormSave')){ expSubmit(); return true; }
@@ -14850,6 +15022,7 @@ function ccHasData(){
 }
 function ccOnboard(){
   var el=$('#ccOnb'); if(!el) return false;
+  if(PROLE!=='boss'){ el.hidden=true; return false; }
   var show=(ssGet('ccOnbHide')!=='1' && !ccHasData());
   el.hidden=!show;
   return show;
@@ -15054,6 +15227,7 @@ function renderCC(){
   b.innerHTML=h;
 }
 function ccOpen(){
+  if(PROLE!=='boss'){ adminGate('cc'); return false; }
   CC.open=true; CC.fd=ccFormData();
   var m=$('#ccModal'); if(m) m.hidden=false;
   try{ document.body.style.overflow='hidden'; }catch(e){}
@@ -16730,8 +16904,11 @@ function boot(){
   else state.pym=nextYm(state.ym);
   state.mode=(ssGet('mode')==='log')?'log':((ssGet('mode')==='tr')?'tr':((ssGet('mode')==='veh')?'veh':((ssGet('mode')==='eval')?'eval':'plan')));
   state.cat=(ssGet('cat')==='center')?'center':((ssGet('cat')==='today')?'today':'user');
-  PROLE=(ssGet('role')==='staff')?'staff':'boss';
+  /* 기본 진입 역할은 항상 제공인력. 전담관리로 올라가는 길은 비밀번호뿐이다(새로 열어도 기억하지 않는다). */
+  PROLE='staff'; try{ ssSet('role','staff'); }catch(e){}
+  adminGateBind();
   if(state.cat==='center'){ var cm0=ssGet('cmode'); state.mode=(cm0==='mon7'||cm0==='docs8'||cm0==='docs9'||cm0==='d10')?cm0:'exp6'; }
+  if(state.cat==='center'&&state.mode!=='docs9'){ state.cat='today'; ssSet('cat','today'); }
   var codes=getCodes();
   if(codes.indexOf(state.code)<0) state.code=codes[0]||'U01';
   var pg=ssGet('pgid');
@@ -16778,6 +16955,24 @@ boot();
   </div>
 </div>
 <div id="wmToast" role="status" aria-live="polite"></div>
+
+<div id="admGate" hidden role="dialog" aria-modal="true" aria-label="전담관리 확인">
+  <div class="adg">
+    <div class="adg-h"><b id="admTitle">전담관리 비밀번호</b><button type="button" class="adg-x" id="admX" aria-label="닫기">✕</button></div>
+    <p class="adg-sub" id="admSub">전담관리 메뉴는 비밀번호로 보호됩니다.</p>
+    <label for="admPin" id="admLab1">비밀번호</label>
+    <input id="admPin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="4~8자리 숫자">
+    <div id="admConfirmWrap" hidden>
+      <label for="admPin2">비밀번호 확인</label>
+      <input id="admPin2" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="같은 번호를 한 번 더">
+    </div>
+    <div class="adg-msg" id="admMsg"></div>
+    <div class="adg-btns">
+      <button type="button" id="admCancel">취소</button>
+      <button type="button" id="admOk" class="primary">확인</button>
+    </div>
+  </div>
+</div>
 
 <script id="wmwebScript">
 (function(){
