@@ -84,11 +84,11 @@ input,textarea{font:inherit;color:inherit}
 .wrap{max-width:560px;margin:0 auto;padding:12px 14px calc(26px + env(safe-area-inset-bottom))}
 .col-a,.col-b{min-width:0}
 .col-b{margin-top:12px}
-@media (min-width:820px){
+@media (min-width:940px){
   .lhead{max-width:920px;padding:12px 22px 10px}
   .wrap{max-width:920px;display:grid;grid-template-columns:350px minmax(0,1fr);gap:18px;align-items:start;padding:16px 22px 34px}
   .col-a{position:sticky;top:80px}
-  .col-b{margin-top:0;display:grid;gap:12px}
+  .col-b{margin-top:0;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
   .col-b > .card + .card{margin-top:0}
 }
 
@@ -16015,7 +16015,7 @@ function onCCChange(ev){
   if(String(t.id||'')==='ccNewGroup'){ CC.fd.newGroup=String(t.value||''); return true; }
   if(String(t.id||'')==='ccNewVtype'){ CC.fd.newVtype=String(t.value||''); return true; }
   var rp=t.getAttribute?t.getAttribute('data-provname'):null;
-  if(rp){ renameProvider(rp,String(t.value||'')); renderCC(); return true; }
+  if(rp){ renameProvider(rp,String(t.value||'')); setTimeout(renderCC,0); return true; }
   var cs=t.getAttribute?t.getAttribute('data-ccprovsel'):null;
   if(cs){ assignProv(cs,String(t.value||'')); renderCC(); refreshRosterUI(); return true; }
   var cv=t.getAttribute?t.getAttribute('data-ccvt'):null;
