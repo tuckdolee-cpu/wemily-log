@@ -4835,7 +4835,7 @@ document.addEventListener('change',function(ev){
 });
 
 /* ══════════ 1호: 다음달 계획(활동계획표) ══════════ */
-var planDoc=null, pSheet=null, pSaveTimer=null, pFixOpen={}, pShowPrev={};
+var planDoc=null, pSheet=null, pSaveTimer=null, pFixOpen={}, pShowPrev={}, planDirty=false;
 var planGroup='A', pGroupOpen=false;
 var lastReleased=null;   /* 방금 해제한 이용자 {gid,code} — 패널에서 한 번 되돌릴 수 있다 */
 var SLOT_DEFAULT={1:3,2:3,3:3,4:3,5:3};
@@ -4941,6 +4941,7 @@ function savePlanDoc(ym,gid,doc){
 function savePlan(){
   if(!planDoc) return;
   savePlanDoc(state.pym,planGroup,planDoc);
+  planDirty=false;
 }
 function reloadPlanDoc(){
   if(pSaveTimer){ clearTimeout(pSaveTimer); pSaveTimer=null; }
@@ -4958,9 +4959,10 @@ function setPlanGroup(gid){
 }
 function savePlanSoon(){
   if(pSaveTimer) clearTimeout(pSaveTimer);
+  planDirty=true;
   pSaveTimer=setTimeout(function(){ pSaveTimer=null; savePlan(); },420);
 }
-function planEdited(){ if(!planDoc) return; planDoc.gen=''; savePlan(); renderPlan(); }
+function planEdited(){ if(!planDoc) return; planDoc.gen=''; planDirty=true; savePlan(); renderPlan(); }
 
 /* ── 공휴일·휴관일 ── */
 function autoHoliday(date){ return !!(HOLIDAYS[date] && planDoc.autooff.indexOf(date)<0); }
@@ -9823,9 +9825,11 @@ function setSvcMode(m,quiet){
   m=(m==='after')?'after':'week';
   if(m===SVC_MODE) return false;
   var wasBoss=(PROLE==='boss');
-  /* 바꾸기 전에 하던 입력을 지금 서비스 저장소에 먼저 저장한다(초안 유실 방지) */
-  try{ if(sheetDate) closeSheet(); }catch(e){}
-  try{ if(pSaveTimer){ clearTimeout(pSaveTimer); pSaveTimer=null; } savePlan(); }catch(e){}
+  /* 아직 저장 안 된 입력이 있을 때만 지금 서비스 저장소에 먼저 저장한다(초안 유실 방지).
+     저장할 것이 없으면 아무것도 쓰지 않는다 — 모드를 오가는 것만으로 저장값이 바뀌지 않게. */
+  try{ if(sheetDate && saveTimer) closeSheet(); }catch(e){}
+  try{ if(pSaveTimer && planDirty){ clearTimeout(pSaveTimer); pSaveTimer=null; savePlan(); } }catch(e){}
+  try{ planDirty=false; }catch(e){}
   SVC_MODE=m;
   try{ lsSet(MODE_KEY,m); }catch(e){}
   applyStore();
