@@ -672,6 +672,27 @@ textarea::placeholder{color:var(--ink3);opacity:.85}
 .spv .no{color:var(--ink3)}
 .srun{width:100%;margin-top:7px}
 
+/* 활동 등록 · 활동별 주차별 활동 */
+#pActList{flex-wrap:wrap;overflow:visible;padding-bottom:0}
+.awtable{margin-top:2px;border:1px solid var(--rule2);border-radius:10px;overflow:hidden;background:var(--page)}
+.awth,.awtr{display:grid;grid-template-columns:54px minmax(0,1fr) 44px;gap:5px;align-items:center;padding:5px 7px}
+.awth{padding:4px 7px;background:var(--page2);border-bottom:1px solid var(--rule2);
+  font-size:9px;font-weight:700;letter-spacing:.05em;color:var(--ink3)}
+.awtr + .awtr{border-top:1px solid var(--rule2)}
+.awtr .awk{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.awtr .awk b{font-size:10.5px;font-weight:700;color:var(--ink2);letter-spacing:-.02em}
+.awtr .awk i{font-style:normal;font-family:var(--mono);font-size:8.5px;color:var(--ink3);letter-spacing:-.04em}
+.awtr input{width:100%;min-width:0;padding:6px 7px;border:1px solid var(--rule);border-radius:7px;
+  background:var(--page);font-size:11.5px;color:var(--ink)}
+.awtr input::placeholder{color:var(--ink3);opacity:.8}
+.awtr .awgo{min-height:32px;padding:0 3px;border:1px solid var(--rule);border-radius:7px;background:var(--page2);
+  font-size:9.5px;font-weight:700;color:var(--ink3);letter-spacing:-.03em}
+.awtr .awgo:active{background:var(--accentBg);border-color:var(--accent);color:var(--accentInk)}
+.awtr.full{background:var(--accentBg)}
+.awtr.full input{border-color:var(--accent);font-weight:600;color:var(--accentInk)}
+.awtr.full .awgo{color:var(--accentInk);border-color:var(--accent);background:var(--page)}
+.awtr.full .awk b{color:var(--accentInk)}
+.actnote{margin:5px 0 0;font-size:9.5px;line-height:1.5;color:var(--warm)}
 /* 계획표 미리보기 — 1교시·점심·2교시·3교시 */
 .pvwk{border:1px solid var(--rule2);border-radius:11px;overflow:hidden;background:var(--page2);margin-bottom:7px}
 .pvwh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:6px 10px;background:var(--page2);border-bottom:1px solid var(--rule2)}
@@ -2357,7 +2378,7 @@ body:has(#tdaywrap:not([hidden])) .toast{bottom:calc(78px + env(safe-area-inset-
         <i>1</i><span class="pgt"><b>이용자 선택</b><em id="pgS1">1명 이상 골라 주세요</em></span>
       </button>
       <button type="button" class="pgstep" data-gstep="2" aria-label="2단계 주차별 활동 계획 입력으로 이동">
-        <i>2</i><span class="pgt"><b>계획 입력</b><em id="pgS2">날짜를 눌러 입력</em></span>
+        <i>2</i><span class="pgt"><b>계획 입력</b><em id="pgS2">활동·날짜로 입력</em></span>
       </button>
       <button type="button" class="pgstep" data-gstep="3" aria-label="3단계 2호 활동일지 반영으로 이동">
         <i>3</i><span class="pgt"><b>2호 반영</b><em id="pgS3">반영 버튼 누르세요</em></span>
@@ -2398,6 +2419,18 @@ body:has(#tdaywrap:not([hidden])) .toast{bottom:calc(78px + env(safe-area-inset-
         <button class="pbtn" id="pPrevToggle">👁 계획표 미리보기</button>
         <button class="pbtn primary" data-print="1">👁 시간표 미리보기</button>
       </div>
+    </section>
+
+    <section class="card" id="pActCard">
+      <div class="sect-head"><h2>🧩 활동 등록 · 주차별 활동</h2><span id="pActSub"></span></div>
+      <div class="srow">
+        <input class="sname" id="pActName" maxlength="12" placeholder="활동 이름 (예: 생활체육)" aria-label="등록할 활동 이름">
+        <button class="sadd" id="pActAdd">＋ 활동</button>
+      </div>
+      <div class="slist" id="pActList"></div>
+      <div id="pActEdit"></div>
+      <div class="done" id="pActDone" hidden></div>
+      <p class="tiny">활동을 등록하고 주차마다 세부활동을 적어 두면, 고른 <b>교시·요일</b>의 1호 주차별 계획에 그대로 채워집니다. 채운 계획은 아래 <b>계획표 생성 &amp; 활동일지 반영</b>으로 2호 활동일지까지 이어집니다. 적지 않은 주차는 그대로 둡니다.</p>
     </section>
 
     <section class="card" id="pSecApply">
@@ -2451,27 +2484,6 @@ body:has(#tdaywrap:not([hidden])) .toast{bottom:calc(78px + env(safe-area-inset-
         <span style="margin-left:auto">눌러서 추가·해제</span>
       </div>
       <p class="tiny">2026–2027년 법정공휴일·대체공휴일이 자동으로 체크됩니다. 날짜를 누르면 그날 계획 수정 화면이 열리고, 휴관일 지정은 그 화면 아래 버튼에서 합니다.</p>
-    </section>
-
-    <section class="card foldcard" id="pStaffCard">
-      <div class="fold" id="pStaffFold">
-        <button class="foldhead" id="foldStaffHead" data-foldtoggle="staff" aria-expanded="false">
-          <span class="fh-t"><b>👩‍🏫 선생님별 담당 활동 계획</b><i id="pStaffSub"></i></span>
-          <span class="fh-a">▾</span>
-        </button>
-        <div class="foldbody">
-          <div class="foldpad">
-            <div class="srow">
-              <input class="sname" id="pStaffName" maxlength="12" placeholder="선생님 이름 (예: 이창재)" aria-label="선생님 이름">
-              <button class="sadd" id="pStaffAdd">＋ 선생님</button>
-            </div>
-            <div class="slist" id="pStaffList"></div>
-            <div id="pStaffEdit"></div>
-            <div class="done" id="pStaffDone" hidden></div>
-            <p class="tiny">선생님마다 맡은 큰활동을 지정하고 주차별 세부활동을 적어 두면, <b>담당 계획 → 1호 전체 반영</b> 한 번으로 이 달 그룹들의 1호 계획에서 그 활동이 배정된 주차·교시(1·2·3교시)의 세부활동이 채워집니다. 적지 않은 주차는 그대로 둡니다.</p>
-          </div>
-        </div>
-      </div>
     </section>
 
     <section class="card" id="pPrevCard" hidden>
@@ -2867,13 +2879,13 @@ body:has(#tdaywrap:not([hidden])) .toast{bottom:calc(78px + env(safe-area-inset-
   <div id="d8staff" hidden>
     <div class="d8grid">
       <section class="card">
-        <div class="sect-head"><h2>제공인력 비치서류</h2><span id="d8stSub">1호 선생님 연동</span></div>
+        <div class="sect-head"><h2>제공인력 비치서류</h2><span id="d8stSub">제공인력 명단 연동</span></div>
         <div class="d8list" id="d8stlist"></div>
         <div class="d8staffadd">
-          <input id="d8StaffName" maxlength="12" placeholder="선생님 이름 (1호와 함께 등록)" aria-label="제공인력 이름">
+          <input id="d8StaffName" maxlength="12" placeholder="선생님 이름" aria-label="제공인력 이름">
           <button id="d8StaffAdd">＋ 인력</button>
         </div>
-        <p class="d8fine">1호 활동계획의 선생님 목록을 그대로 불러옵니다. 여기서 추가한 인력은 1호에도 함께 등록됩니다.</p>
+        <p class="d8fine">센터 공통 제공인력 명단을 그대로 불러옵니다. 여기서 추가한 인력은 6·8호와 2호 선생님 참고에 함께 쓰입니다.</p>
       </section>
       <section class="card">
         <div class="sect-head"><h2>서류 점검</h2><span id="d8stCheckSub"></span></div>
@@ -3469,6 +3481,15 @@ function parseAct(t){
     }
     if(s.indexOf(L+'(')===0 && s.charAt(s.length-1)===')'){
       return {big:L,detail:trimS(s.slice(L.length+1,-1))};
+    }
+  }
+  /* 활동 등록에서 추가한 활동도 큰활동으로 읽는다 — "원예치료: 다육이 심기" */
+  if(ACT_LABELS&&ACT_LABELS.length){
+    for(var j=0;j<ACT_LABELS.length;j++){
+      var AL=ACT_LABELS[j];
+      if(s===AL) return {big:AL,detail:''};
+      if(s.indexOf(AL+':')===0||s.indexOf(AL+'：')===0) return {big:AL,detail:trimS(s.slice(AL.length+1))};
+      if(s.indexOf(AL+'(')===0&&s.charAt(s.length-1)===')') return {big:AL,detail:trimS(s.slice(AL.length+1,-1))};
     }
   }
   return {big:'',detail:raw};
@@ -5051,7 +5072,7 @@ function renderPSteps(){
   var st=[nCodes>0, f.slots>0, !!gen];
   var s1=$('#pgS1'), s2=$('#pgS2'), s3=$('#pgS3');
   if(s1) s1.textContent=st[0]?(nCodes+'명 선택됨'):'1명 이상 골라 주세요';
-  if(s2) s2.textContent=st[1]?(f.days+'일 · '+f.slots+'칸 입력'):'날짜를 눌러 입력';
+  if(s2) s2.textContent=st[1]?(f.days+'일 · '+f.slots+'칸 입력'):'활동·날짜로 입력';
   if(s3) s3.textContent=st[2]?(gen.codes.length+'명 · 반영 완료'):'반영 버튼 누르세요';
   var firstOpen=0;
   for(var i=0;i<3;i++){ if(!st[i]){ firstOpen=i+1; break; } }
@@ -5818,7 +5839,7 @@ function renderPlan(){
   renderPDone();
   renderPSteps();
   syncPlanCfgHint();
-  renderPStaff();
+  renderPAct();
   renderPApplySub();
   var hasGen=!!(planDoc.gen&&planDoc.gen.codes&&planDoc.gen.codes.length);
   var showPrev=(pShowPrev[state.pym]!==undefined)?pShowPrev[state.pym]:hasGen;
@@ -5828,7 +5849,6 @@ function renderPlan(){
   if(tg) tg.textContent=showPrev?'👁 미리보기 접기':'👁 계획표 미리보기';
   foldBadges();
   applyFold('fixed');
-  applyFold('staff');
   applyFold('gmanage');
 }
 function pvMD(date){ return parseInt(date.slice(5,7),10)+'/'+parseInt(date.slice(8),10); }
@@ -5992,6 +6012,14 @@ function actGridHTML(a,n,attr){
     var on=(x.label==='자유입력')?(!big&&det!==''):(big===x.label);
     h+='<button class="ach'+(on?' on':'')+'" '+attr+'="'+esc(x.label)+'">'+esc(x.label)+'</button>';
   });
+  /* 활동 등록에서 추가한 활동도 같은 줄에 보여 준다 */
+  var seenA={};
+  getActs().forEach(function(g){
+    var nm=g.name;
+    if(!nm||BIG_MAP[nm]||nm==='자유입력'||seenA[nm]) return;
+    seenA[nm]=1;
+    h+='<button class="ach'+(big===nm?' on':'')+'" '+attr+'="'+esc(nm)+'">'+esc(nm)+'</button>';
+  });
   h+='</div>';
   h+='<input class="bl '+(n===2?'pdet2':'pdet')+'" value="'+esc(det)+'" placeholder="세부활동 입력 (예: 컵케잌만들기, 무럭무럭농장)" aria-label="'+(n===2?'3교시 ':'')+'세부활동">';
   return h;
@@ -6017,7 +6045,7 @@ function renderPSheet(){
   }
   if(v.lunch) h+='<div class="bv"><span class="bvt">'+esc(v.lunch.s)+'–'+esc(v.lunch.e)+'</span><b>'+esc(v.lunch.t)+'</b><i class="dot out"></i></div>';
   else h+='<div class="bv mut"><span class="bvt">–</span><b>점심시간 없음</b><i class="dot"></i></div>';
-  h+='</div><p class="hint" style="margin:0 0 3px">1교시와 점심시간은 <b>요일별 고정 틀</b>에서 고칩니다. 선생님 담당 계획을 반영한 주는 그 주만 세부활동이 바뀝니다(아래 선생님별 담당 활동 계획에서).</p><p class="hint" style="margin:0">점심시간은 늘 고정입니다.</p></section>';
+  h+='</div><p class="hint" style="margin:0 0 3px">1교시와 점심시간은 <b>요일별 고정 틀</b>에서 고칩니다. 활동 등록의 <b>1교시</b> 반영은 고정 틀에 같은 활동이 있는 날만 그 주의 세부활동으로 바뀝니다.</p><p class="hint" style="margin:0">점심시간은 늘 고정입니다.</p></section>';
   /* 2교시 (기본형) */
   h+='<section class="grp"><h3>2교시 <em>기본형 활동</em></h3>';
   h+=actGridHTML(a,1,'data-pact');
@@ -6049,14 +6077,16 @@ function pickPlanAct(n,lab){
     if(lab==='자유입력'){ a.big2=''; }
     else{
       a.big2=lab;
-      if(BIG_MAP[lab]&&BIG_MAP[lab].cat&&(lab!==pv2||!a.cat2)) a.cat2=BIG_MAP[lab].cat;
+      var cg2=actCatByName(lab);
+      if(cg2&&(lab!==pv2||!a.cat2)) a.cat2=cg2;
     }
   }else{
     var pv=a.big;
     if(lab==='자유입력'){ a.big=''; }
     else{
       a.big=lab;
-      if(BIG_MAP[lab]&&BIG_MAP[lab].cat&&(lab!==pv||!a.cat)) a.cat=BIG_MAP[lab].cat;
+      var cg1=actCatByName(lab);
+      if(cg1&&(lab!==pv||!a.cat)) a.cat=cg1;
     }
   }
 }
@@ -6117,12 +6147,315 @@ function shiftPlanMonth(n){
   renderMast();
 }
 
-/* ══════════ 1호: 선생님별 담당 활동 계획 → 전체 반영 ══════════
-   선생님:      wemily.v1.staff              = [{id,name,acts:[큰활동,…]}]
-   담당 계획:   wemily.v1.staffplan.{YYYY-MM}.{선생님ID} = {scope, acts:{큰활동:{주차:세부활동}}, last}
-   선생님마다 키를 따로 두어 여러 선생님이 동시에 적어도 서로 덮어쓰지 않는다. */
+/* ══════════ 1호: 활동 등록 · 활동별 주차별 활동 ══════════
+   활동      : wemily.v1.activities        = [{id,name}]                     (센터 공통 · 🌞🎒 함께)
+   주차 계획 : wemily.v1.actweek.{YYYY-MM} = {활동ID:{주차:세부활동}}         (모드별 저장소)
+   반영 기록 : wemily.v1.actlast.{YYYY-MM} = {활동ID:{slots,period,dows,at}}
+   활동을 등록해 주차별 세부활동을 적으면 고른 교시·요일의 1호 주차별 계획에 그대로 채운다.
+   채운 계획은 [계획표 생성 & 활동일지 반영]으로 2호 활동일지까지 이어진다. */
+var ACTIVITIES_KEY=SHARED_ROOT+'activities';
+var ACT_PRESET=['생활체육','미술활동','원예치료','외부체험'];
+var ACT_LABELS=[];                    /* parseAct가 '큰활동'으로 읽는 등록 활동 이름 */
+var actSel='', actDelAsk='', actPeriod=2, actDows={1:1,2:1,3:1,4:1,5:1};
+
+function actNameOk(n){ return trimS(n).replace(/\s+/g,' ').slice(0,12); }
+/* 저장값이 있으면 그대로(빈 목록도 그대로) 쓴다. 없을 때만 기본 프리셋을 보여 주고 저장은 하지 않는다. */
+function getActs(){
+  var raw=lsGet(ACTIVITIES_KEY);
+  if(raw!==null&&raw!==undefined){
+    try{
+      var a=JSON.parse(raw);
+      if(Array.isArray(a)){
+        return a.filter(function(x){ return x&&typeof x==='object'&&x.id&&trimS(x.name); })
+          .map(function(x){ return {id:String(x.id),name:trimS(x.name)}; });
+      }
+    }catch(e){}
+  }
+  return ACT_PRESET.map(function(n,i){ return {id:'A'+(i+1),name:n}; });
+}
+function refreshActLabels(){
+  var out=[], seen={};
+  getActs().forEach(function(a){
+    var n=a.name;
+    if(!n||BIG_MAP[n]||n==='자유입력'||seen[n]) return;
+    seen[n]=1; out.push(n);
+  });
+  out.sort(function(a,b){ return b.length-a.length; });
+  ACT_LABELS=out;
+}
+function saveActs(list){ lsSet(ACTIVITIES_KEY,JSON.stringify(list)); refreshActLabels(); }
+function actById(id){
+  if(!id) return null;
+  var a=getActs();
+  for(var i=0;i<a.length;i++){ if(a[i].id===id) return a[i]; }
+  return null;
+}
+function nextActId(a){
+  var mx=0;
+  a.forEach(function(x){ var m=/^A(\d+)$/.exec(x.id); if(m) mx=Math.max(mx,parseInt(m[1],10)); });
+  return 'A'+(mx+1);
+}
+function addAct(name){
+  name=actNameOk(name);
+  if(!name) return '';
+  var a=getActs();
+  for(var i=0;i<a.length;i++){ if(a[i].name===name) return a[i].id; }
+  var id=nextActId(a);
+  a.push({id:id,name:name});
+  saveActs(a);
+  return id;
+}
+function renameAct(id,name){
+  name=actNameOk(name);
+  if(!id||!name) return false;
+  var a=getActs(), ok=false;
+  a.forEach(function(x){ if(x.id===id&&x.name!==name){ x.name=name; ok=true; } });
+  if(ok) saveActs(a);
+  return ok;
+}
+function delAct(id){ saveActs(getActs().filter(function(x){ return x.id!==id; })); }
+/* 등록 활동의 분류(내부·외부·협력) — 이름으로 짐작하고, 기본 활동은 원래 분류를 쓴다 */
+function actCatByName(name){
+  if(BIG_MAP[name]&&BIG_MAP[name].cat) return BIG_MAP[name].cat;
+  var s=String(name||'');
+  if(/외부|체험|나들이|탐방|산책|견학|맛집|소풍/.test(s)) return 'out';
+  if(/치료|재활|심리|음악|미술|원예/.test(s)) return 'coop';
+  return 'in';
+}
+function actPeriodName(p){ return p===3?'3교시':(p===1?'1교시':'2교시'); }
+function actDowList(){ var a=[]; [1,2,3,4,5].forEach(function(d){ if(actDows[d]) a.push(WEEK[d]); }); return a; }
+
+/* ── 활동별 주차 계획 — 달마다 따로 ── */
+function actWeekKey(ym){ return STORE+'actweek.'+ym; }
+function readActWeek(ym){
+  var out={}, raw=lsGet(actWeekKey(ym));
+  if(raw){
+    try{
+      var o=JSON.parse(raw);
+      if(o&&typeof o==='object'&&!Array.isArray(o)){
+        Object.keys(o).forEach(function(id){
+          var w=o[id];
+          if(!w||typeof w!=='object') return;
+          var e={};
+          Object.keys(w).forEach(function(k){
+            var n=parseInt(k,10);
+            if(n>0&&n<13&&typeof w[k]==='string') e[String(n)]=String(w[k]);
+          });
+          out[id]=e;
+        });
+      }
+    }catch(e){}
+  }
+  return out;
+}
+function saveActWeek(ym,o){ lsSet(actWeekKey(ym),JSON.stringify(o)); }
+function actWeeksOf(ym,id){
+  var o=readActWeek(ym), w=o[id];
+  return (w&&typeof w==='object')?w:{};
+}
+function setActWeekText(ym,id,w,txt){
+  var o=readActWeek(ym);
+  if(!o[id]) o[id]={};
+  txt=String(txt==null?'':txt);
+  if(trimS(txt)) o[id][String(w)]=txt; else delete o[id][String(w)];
+  saveActWeek(ym,o);
+}
+function actFilledCount(ym,id){
+  var w=actWeeksOf(ym,id), n=0;
+  weeksOfMonth(ym).forEach(function(x){ if(trimS(w[String(x.n)])) n++; });
+  return n;
+}
+/* ── 반영 기록 ── */
+function actLastKey(ym){ return STORE+'actlast.'+ym; }
+function readActLast(ym){
+  var out={}, raw=lsGet(actLastKey(ym));
+  if(raw){ try{ var o=JSON.parse(raw); if(o&&typeof o==='object'&&!Array.isArray(o)) out=o; }catch(e){} }
+  return out;
+}
+function saveActLast(ym,id,rec){
+  var o=readActLast(ym);
+  o[id]=rec;
+  lsSet(actLastKey(ym),JSON.stringify(o));
+}
+/* ── 주차별 계획에 채우기 — dry면 세기만 한다 ── */
+function actCellRef(p,w,dow,create){
+  if(!p.wk[String(w)]){ if(!create) return null; p.wk[String(w)]={}; }
+  var c=p.wk[String(w)][String(dow)];
+  if(!c||typeof c!=='object'){ if(!create) return null; c=p.wk[String(w)][String(dow)]={}; }
+  return c;
+}
+function actApplyRun(id,weeks,dry){
+  var a=actById(id), out={slots:0,same:0,skip1:0,weeks:0};
+  if(!a||!planDoc||!weeks||!weeks.length) return out;
+  var wk=actWeeksOf(state.pym,a.id), name=a.name, cat=actCatByName(name);
+  var dows=[1,2,3,4,5].filter(function(d){ return actDows[d]; });
+  if(!dows.length) return out;
+  var p=planDoc, changed={};
+  weeks.forEach(function(w){
+    var txt=trimS(wk[String(w)]);
+    if(!txt) return;
+    dows.forEach(function(dow){
+      if(actPeriod===1){
+        /* 1교시는 요일 고정 틀의 활동명이 같을 때만 그 주의 세부활동으로 바뀐다 */
+        var bd=bandOfDoc(p,dow), hit=false;
+        for(var k=0;k<bd.p1.length;k++){
+          var pa=parseAct(bd.bl[bd.p1[k]].t);
+          if(staffIsAct(pa.big,pa.detail,name)){ hit=true; break; }
+        }
+        if(!hit){ out.skip1++; return; }
+        var c1=actCellRef(p,w,dow,!dry);
+        if(c1&&trimS(c1.d1)===txt&&trimS(c1.d1big)===name){ out.same++; return; }
+        if(!dry&&c1){ c1.d1=txt; c1.d1big=name; }
+      }else{
+        var c=actCellRef(p,w,dow,!dry)||{};
+        if(actPeriod===3){
+          if(trimS(c.big2)===name&&trimS(c.detail2)===txt&&trimS(c.cat2||'')===cat){ out.same++; return; }
+          if(!dry){ c.big2=name; c.detail2=txt; c.cat2=cat; }
+        }else{
+          if(trimS(c.big)===name&&trimS(c.detail)===txt&&trimS(c.cat||'')===cat){ out.same++; return; }
+          if(!dry){ c.big=name; c.detail=txt; c.cat=cat; }
+        }
+      }
+      out.slots++; changed[String(w)]=1;
+    });
+  });
+  out.weeks=Object.keys(changed).length;
+  return out;
+}
+function actPreviewText(id){
+  var a=actById(id);
+  if(!a) return '';
+  var weeks=weeksOfMonth(state.pym).map(function(w){ return w.n; });
+  var filled=0;
+  weeks.forEach(function(w){ if(trimS(actWeeksOf(state.pym,id)[String(w)])) filled++; });
+  if(!filled) return '주차별 세부활동을 먼저 적어 주세요.';
+  if(!actDowList().length) return '<span class="no">반영할 요일을 하나 이상 골라 주세요.</span>';
+  var r=actApplyRun(id,weeks,true);
+  var g=groupNameOf(planGroup)||planGroup;
+  var s='반영 예정 — <b>'+esc(g)+'</b> · <b>'+actPeriodName(actPeriod)+'</b> · '+esc(actDowList().join('·'))+'요일 · 총 <b>'+r.slots+'칸</b>';
+  if(r.slots&&r.same) s+=' <span class="no">(이미 같은 칸 '+r.same+'개)</span>';
+  if(!r.slots&&r.same) return '<span class="no">이미 같은 내용이 들어가 있습니다 — 바뀔 칸이 없습니다.</span>';
+  if(!r.slots) s='<span class="no">'+esc(actPeriodName(actPeriod))+'에 넣을 칸이 없습니다 — 요일을 골랐는지 확인해 주세요.</span>';
+  if(r.skip1) s+='<br><span class="no">1교시는 요일 고정 틀에 같은 활동이 있는 날만 바뀝니다 — 이번엔 '+r.skip1+'일을 건너뜁니다.</span>';
+  return s;
+}
+function actRunWeeks(weeks){
+  var a=actById(actSel);
+  if(!a||!planDoc||!weeks||!weeks.length) return false;
+  var r=actApplyRun(a.id,weeks,false);
+  if(r.slots){
+    planDoc.gen='';
+    savePlan();
+    saveActLast(state.pym,a.id,{slots:r.slots,weeks:r.weeks,period:actPeriod,
+      dows:actDowList().join(''),at:Date.now()});
+    pShowPrev[state.pym]=true;
+    renderPlan();
+    toast('✅ '+a.name+' · '+actPeriodName(actPeriod)+' '+r.slots+'칸을 1호 계획에 반영했습니다');
+  }else{
+    renderPlan();
+    if(r.same) toast('이미 같은 내용이 들어가 있습니다');
+    else if(r.skip1) toast('1교시 고정 틀에 '+a.name+'이(가) 있는 날이 없습니다');
+    else toast('반영할 칸이 없습니다 — 요일을 골라 주세요');
+  }
+  return true;
+}
+function onActWeekInput(t){
+  var w=parseInt(t.getAttribute('data-w'),10);
+  if(!actSel||!(w>0)||!actById(actSel)) return;
+  setActWeekText(state.pym,actSel,w,t.value);
+  var row=t.parentNode;
+  if(row&&row.classList) row.classList.toggle('full',!!trimS(t.value));
+  var pv=$('#pActPv');
+  if(pv) pv.innerHTML=actPreviewText(actSel);
+  var dn=$('#pActDone');
+  if(dn){ dn.hidden=true; dn.innerHTML=''; }
+}
+/* ── 1호 활동 카드 ── */
+function renderPActChips(){
+  var box=$('#pActList');
+  if(!box) return;
+  var list=getActs();
+  if(!actSel||!actById(actSel)) actSel=list.length?list[0].id:'';
+  var h='';
+  list.forEach(function(a){
+    var n=actFilledCount(state.pym,a.id);
+    h+='<button class="stf'+(a.id===actSel?' on':'')+'" data-actsel="'+esc(a.id)+'">'+
+      '<b>'+esc(a.name)+'</b><i>'+(n?(n+'주 입력'):'주차 미입력')+'</i></button>';
+  });
+  if(!list.length) h='<span class="gempty">아직 등록된 활동이 없습니다 — 활동 이름을 적고 ＋ 활동을 누르세요.</span>';
+  box.innerHTML=h;
+  var sub=$('#pActSub');
+  if(sub) sub.textContent=state.pym+' · 활동 '+list.length+'개';
+}
+function renderPActEdit(){
+  var box=$('#pActEdit');
+  if(!box) return;
+  var a=actById(actSel);
+  if(!a){
+    box.innerHTML='<p class="tiny" style="margin:6px 0 0">활동을 하나 등록하면 주차별 입력칸이 열립니다.</p>';
+    return;
+  }
+  var ws=weeksOfMonth(state.pym), wk=actWeeksOf(state.pym,a.id), svc=planSvc();
+  var h='<div class="sedit">';
+  h+='<div class="sh">선택한 활동 <em>이름을 고치거나 지울 수 있습니다</em></div>';
+  h+='<div class="seh"><input class="snm" id="pActRename" value="'+esc(a.name)+'" maxlength="12" aria-label="활동 이름 수정">'+
+    '<button class="sdel'+(actDelAsk===a.id?' ask':'')+'" data-actdel="'+esc(a.id)+'">'+(actDelAsk===a.id?'한 번 더 누르면 삭제':'삭제')+'</button></div>';
+  h+='<div class="sh">반영할 교시 <em>주차별 계획의 어느 칸에 넣을지</em></div><div class="sscope">';
+  [1,2,3].forEach(function(pn){
+    h+='<button class="scp'+(actPeriod===pn?' on':'')+'" data-actper="'+pn+'">'+actPeriodName(pn)+'</button>';
+  });
+  h+='</div>';
+  if(actPeriod===3&&!applyThird(svc)) h+='<p class="actnote">지금은 '+(svc.short||'기본형')+'이라 3교시는 시간표에 참고로만 보이고 <b>2호 반영에는 들어가지 않습니다</b>.</p>';
+  h+='<div class="sh">반영할 요일 <em>여러 개 고를 수 있습니다</em></div><div class="sscope">';
+  [1,2,3,4,5].forEach(function(d){
+    h+='<button class="scp'+(actDows[d]?' on':'')+'" data-actdow="'+d+'">'+WEEK[d]+'</button>';
+  });
+  h+='</div>';
+  h+='<div class="sh">'+esc(a.name)+' <em>주차별 세부활동 · '+state.pym+'</em></div>';
+  h+='<div class="awtable"><div class="awth"><span>주차</span><span>세부활동</span><span></span></div>';
+  ws.forEach(function(w){
+    var v=wk[String(w.n)]||'';
+    var first=w.days[0]||'', last=w.days[w.days.length-1]||'';
+    var rng='';
+    if(first){
+      rng=parseInt(first.slice(5,7),10)+'/'+parseInt(first.slice(8),10);
+      if(last&&last!==first) rng+='–'+parseInt(last.slice(8),10);
+    }
+    h+='<div class="awtr'+(trimS(v)?' full':'')+'">'+
+      '<span class="awk"><b>'+w.n+'주차</b><i>'+esc(rng)+'</i></span>'+
+      '<input class="awin" data-w="'+w.n+'" value="'+esc(v)+'" maxlength="40" placeholder="세부활동 (예: 줄넘기)" aria-label="'+esc(a.name+' '+w.n+'주차 세부활동')+'">'+
+      '<button class="awgo" data-actgo="'+w.n+'" aria-label="'+w.n+'주차 계획에 넣기">넣기</button></div>';
+  });
+  h+='</div>';
+  h+='<div class="spv" id="pActPv">'+actPreviewText(a.id)+'</div>';
+  h+='<button class="cta srun" id="pActRun">🚀 입력한 주차 활동을 '+esc(groupNameOf(planGroup)||planGroup)+' 1호 계획에 반영</button>';
+  h+='</div>';
+  box.innerHTML=h;
+}
+function renderPActDone(){
+  var box=$('#pActDone');
+  if(!box) return;
+  var a=actById(actSel);
+  if(!a){ box.hidden=true; box.innerHTML=''; return; }
+  var r=readActLast(state.pym)[a.id];
+  if(!r){ box.hidden=true; box.innerHTML=''; return; }
+  box.hidden=false;
+  if(r.slots){
+    box.innerHTML='<b>✅ '+esc(a.name)+' · '+esc(actPeriodName(r.period||2))+(r.dows?' '+esc(r.dows)+'요일':'')+' · 총 '+r.slots+'칸 반영됨</b>'+
+      '1호 주차별 계획에 채웠습니다. 2호 활동일지는 아래 <b>계획표 생성 &amp; 활동일지 반영</b>으로 다시 채워 주세요.';
+  }else{
+    box.innerHTML='<b>반영된 칸이 없습니다</b>'+esc(actPeriodName(r.period||2))+'에 넣을 칸이 없었습니다.';
+  }
+}
+function renderPAct(){
+  renderPActChips();
+  renderPActEdit();
+  renderPActDone();
+}
+
+/* ── 제공인력 명단(센터 공통) — 1호 담당 활동 입력은 없어졌고,
+   ⚙️ 센터 초기 설정·8호 인력·보험·2호 참고에서 그대로 쓴다. ── */
 var STAFF_KEY=STORE+'staff';
-var staffSel='', staffDelAsk='';
 
 function getStaff(){
   var raw=lsGet(STAFF_KEY);
@@ -6168,19 +6501,7 @@ function renameStaff(id,name){
 function delStaffAt(id){
   saveStaff(getStaff().filter(function(s){ return s.id!==id; }));
 }
-function setStaffAct(id,label,on){
-  label=trimS(label);
-  if(!id||!label) return false;
-  var a=getStaff(), hit=false;
-  a.forEach(function(s){
-    if(s.id!==id) return;
-    var i=s.acts.indexOf(label);
-    if(on && i<0){ s.acts.push(label); hit=true; }
-    if(!on && i>=0){ s.acts.splice(i,1); hit=true; }
-  });
-  if(hit) saveStaff(a);
-  return hit;
-}
+/* 지난 선생님별 담당 계획 — 1호 입력 화면은 없어졌지만 저장값과 2호 '오늘 수업' 참고는 그대로 읽는다 */
 function staffPlanKey(ym,sid){ return STORE+'staffplan.'+ym+'.'+sid; }
 function readStaffPlan(ym,sid){
   var d={scope:'all',acts:{}}, raw=lsGet(staffPlanKey(ym,sid));
@@ -6207,12 +6528,7 @@ function readStaffPlan(ym,sid){
   }
   return d;
 }
-function saveStaffPlan(ym,sid,d){ lsSet(staffPlanKey(ym,sid),JSON.stringify(d)); }
-function staffWeeks(ym){
-  var n=weeksOfMonth(ym).length;
-  return (n>=4)?n:4;
-}
-/* 담당 활동 이름과 1호 활동 이름을 맞춘다 — "조리활동" ↔ "조리" */
+/* 활동 이름 맞추기 — "조리활동" ↔ "조리" */
 function normAct(s){ return String(s==null?'':s).replace(/\s+/g,'').replace(/：/g,':'); }
 function actKeyOf(s){ return normAct(s).replace(/활동$/,''); }
 function staffIsAct(big,detail,label){
@@ -6221,194 +6537,6 @@ function staffIsAct(big,detail,label){
   var b=actKeyOf(big);
   if(b) return b===L;
   return actKeyOf(detail)===L;
-}
-/* 한 선생님의 담당 계획을 이 달 그룹들의 1호 계획에 채운다. dry면 세기만 한다. */
-function staffReflect(ym,sid,scope,dry){
-  var s=staffById(sid), out={slots:0,groups:[]};
-  if(!s||!s.acts.length) return out;
-  var doc=readStaffPlan(ym,sid);
-  var gids=(scope&&scope!=='all'&&groupById(scope))?[scope]:getGroups().map(function(g){ return g.id; });
-  var weeksN=staffWeeks(ym);
-  gids.forEach(function(gid){
-    var p=readPlan(ym,gid), gslots=0, bd={}, dow;
-    for(dow=1;dow<=5;dow++) bd[dow]=bandOfDoc(p,dow);
-    s.acts.forEach(function(label){
-      var wk=doc.acts[label]||{};
-      for(var w=1;w<=weeksN;w++){
-        var d=trimS(wk[String(w)]);
-        if(!d) continue;
-        for(dow=1;dow<=5;dow++){
-          var row=p.wk[String(w)], cell=row?row[String(dow)]:null;
-          if(cell){
-            if(staffIsAct(cell.big,cell.detail,label)&&trimS(cell.detail)!==d){
-              if(!dry) cell.detail=d;
-              gslots++;
-            }
-            if(staffIsAct(cell.big2,cell.detail2,label)&&trimS(cell.detail2)!==d){
-              if(!dry) cell.detail2=d;
-              gslots++;
-            }
-          }
-          var tgt='', k, pb, pa;
-          for(k=0;k<bd[dow].p1.length;k++){
-            pb=bd[dow].bl[bd[dow].p1[k]];
-            pa=parseAct(pb.t);
-            if(staffIsAct(pa.big,pa.detail,label)){ tgt=trimS(pa.big)||trimS(pa.detail); break; }
-          }
-          if(tgt && (!cell || trimS(cell.d1)!==d || trimS(cell.d1big)!==tgt)){
-            if(!dry){
-              if(!p.wk[String(w)]) p.wk[String(w)]={};
-              if(!p.wk[String(w)][String(dow)]) p.wk[String(w)][String(dow)]={};
-              cell=p.wk[String(w)][String(dow)];
-              cell.d1=d; cell.d1big=tgt;
-            }
-            gslots++;
-          }
-        }
-      }
-    });
-    if(gslots){
-      if(!dry){
-        if(p.gen) p.gen='';
-        savePlanDoc(ym,gid,p);
-      }
-      out.groups.push({id:gid,name:groupNameOf(gid)||gid,slots:gslots});
-      out.slots+=gslots;
-    }
-  });
-  return out;
-}
-function staffGroupNames(res){
-  return res.groups.map(function(g){ return g.name; }).join('·');
-}
-function staffPreviewText(){
-  var s=staffById(staffSel);
-  if(!s) return '';
-  if(!s.acts.length) return '담당 활동을 먼저 고르세요.';
-  var doc=readStaffPlan(state.pym,staffSel), filled=0;
-  s.acts.forEach(function(l){
-    var wk=doc.acts[l]||{};
-    for(var w=1;w<=staffWeeks(state.pym);w++){ if(trimS(wk[String(w)])) filled++; }
-  });
-  if(!filled) return '주차별 세부활동을 먼저 적어 주세요.';
-  var res=staffReflect(state.pym,staffSel,doc.scope,true);
-  if(!res.slots) return '<span class="no">지금은 반영할 칸이 없습니다 — 이 달 1호 계획에 담당 활동이 배정된 주차가 없어요.</span>';
-  return '반영 예정 — <b>'+esc(staffGroupNames(res))+'</b> 총 <b>'+res.slots+'칸</b>';
-}
-function refreshStaffPreview(){
-  var el=$('#pStaffPv');
-  if(el) el.innerHTML=staffPreviewText();
-}
-function renderPStaffChips(){
-  var box=$('#pStaffList');
-  if(!box) return;
-  var st=getStaff();
-  if(!staffSel||!staffById(staffSel)) staffSel=st.length?st[0].id:'';
-  var h='';
-  st.forEach(function(s){
-    h+='<button class="stf'+(s.id===staffSel?' on':'')+'" data-staff="'+esc(s.id)+'"><b>'+esc(s.name)+'</b>'+
-      '<i>'+(s.acts.length?esc(s.acts.join(' · ')):'담당 미지정')+'</i></button>';
-  });
-  if(!st.length) h='<span class="gempty">아직 등록된 선생님이 없습니다 — 이름을 적고 ＋ 선생님을 누르세요.</span>';
-  box.innerHTML=h;
-  var sub=$('#pStaffSub');
-  if(sub) sub.textContent=state.pym+' · 선생님 '+st.length+'명';
-}
-function renderPStaffEdit(){
-  var box=$('#pStaffEdit');
-  if(!box) return;
-  var s=staffById(staffSel);
-  if(!s){ box.innerHTML=''; return; }
-  var doc=readStaffPlan(state.pym,staffSel);
-  var wn=staffWeeks(state.pym);
-  var h='<div class="sedit">';
-  h+='<div class="seh"><input class="snm" value="'+esc(s.name)+'" maxlength="12" aria-label="선생님 이름 수정">'+
-    '<button class="sdel'+(staffDelAsk===s.id?' ask':'')+'" data-sdel="'+esc(s.id)+'">'+(staffDelAsk===s.id?'한 번 더 누르면 삭제':'삭제')+'</button></div>';
-  h+='<div class="sh">담당 활동 <em>'+s.acts.length+'개 · 1호 큰활동에서 고르세요</em></div><div class="sacts">';
-  var extra=s.acts.filter(function(l){ return !BIG_MAP[l]||l==='자유입력'; });
-  BIG_ACTS.forEach(function(a){
-    if(a.label==='자유입력') return;
-    h+='<button class="sact'+(s.acts.indexOf(a.label)>=0?' on':'')+'" data-stact="'+esc(a.label)+'">'+esc(a.label)+'</button>';
-  });
-  extra.forEach(function(l){
-    h+='<button class="sact cus'+(s.acts.indexOf(l)>=0?' on':'')+'" data-stact="'+esc(l)+'" aria-label="'+esc(l)+' 담당에서 빼기">'+esc(l)+'</button>';
-  });
-  h+='</div>';
-  h+='<div class="sactnew"><input id="pStaffActName" maxlength="14" placeholder="목록에 없는 활동 (예: 음악)" aria-label="직접 입력할 담당 활동">'+
-    '<button id="pStaffActAdd">＋ 담당</button></div>';
-  if(s.acts.length){
-    s.acts.forEach(function(label){
-      h+='<div class="sh">'+esc(label)+' <em>주차별 세부활동</em></div>';
-      for(var w=1;w<=wn;w++){
-        var v=(doc.acts[label]&&doc.acts[label][String(w)])||'';
-        h+='<div class="swrow"><span>'+w+'주차</span><input class="sweek" data-act="'+esc(label)+'" data-w="'+w+'" value="'+esc(v)+'" placeholder="세부활동" aria-label="'+esc(label+' '+w+'주차 세부활동')+'"></div>';
-      }
-    });
-    h+='<div class="sh">적용 범위</div><div class="sscope">';
-    h+='<button class="scp'+((doc.scope||'all')==='all'?' on':'')+'" data-sscope="all">전체 그룹 공통</button>';
-    getGroups().forEach(function(g){
-      h+='<button class="scp'+(doc.scope===g.id?' on':'')+'" data-sscope="'+esc(g.id)+'">'+esc(g.name)+'</button>';
-    });
-    h+='</div>';
-    h+='<div class="spv" id="pStaffPv">'+staffPreviewText()+'</div>';
-    h+='<button class="cta srun" id="pStaffRun">🚀 담당 계획 → '+esc((doc.scope&&doc.scope!=='all')?(groupNameOf(doc.scope)+' 1호'):'1호 전체')+' 반영</button>';
-  }else{
-    h+='<p class="tiny" style="margin-top:8px">담당 활동을 하나 이상 고르면 주차별 입력칸이 열립니다.</p>';
-  }
-  h+='</div>';
-  box.innerHTML=h;
-}
-function renderPStaffDone(){
-  var box=$('#pStaffDone');
-  if(!box) return;
-  var s=staffById(staffSel);
-  if(!s){ box.hidden=true; box.innerHTML=''; return; }
-  var doc=readStaffPlan(state.pym,staffSel), r=doc.last;
-  if(!r||r.staff!==s.id){ box.hidden=true; box.innerHTML=''; return; }
-  box.hidden=false;
-  if(r.slots){
-    box.innerHTML='<b>✅ '+(r.groups&&r.groups.length?esc(r.groups.join('·'))+' ':'')+'총 '+r.slots+'칸 반영됨</b>'+
-      esc((r.acts||[]).join(' · '))+' 세부활동을 이 달 1호 주차별 계획에 채웠습니다. 2호 활동일지는 아래 <b>계획표 생성 &amp; 활동일지 반영</b>으로 다시 채워 주세요.';
-  }else{
-    box.innerHTML='<b>반영된 칸이 없습니다</b>이 달 1호 계획에 담당 활동이 배정된 주차가 없거나, 이미 같은 내용이 들어가 있습니다.';
-  }
-}
-function renderPStaff(){
-  renderPStaffChips();
-  renderPStaffEdit();
-  renderPStaffDone();
-}
-function runStaffPlan(){
-  if(!planDoc||!staffSel) return;
-  var s=staffById(staffSel);
-  if(!s) return;
-  if(pSaveTimer){ clearTimeout(pSaveTimer); pSaveTimer=null; }
-  savePlan();
-  var doc=readStaffPlan(state.pym,staffSel);
-  var scope=(doc.scope&&doc.scope!=='all'&&groupById(doc.scope))?doc.scope:'all';
-  var res=staffReflect(state.pym,staffSel,scope,false);
-  doc.last={staff:s.id,scope:scope,slots:res.slots,
-    groups:res.groups.map(function(g){ return g.name; }),acts:s.acts.slice()};
-  saveStaffPlan(state.pym,staffSel,doc);
-  if(res.slots){
-    pShowPrev[state.pym]=true;
-    if(scope==='all'||scope===planGroup) planDoc=readPlan(state.pym,planGroup);
-  }
-  renderPlan();
-  if(pSheet) renderPSheet();
-  toast('✅ 담당 계획을 1호 주차별 계획에 반영했습니다');
-}
-function onStaffWeekInput(t){
-  var act=t.getAttribute('data-act'), w=parseInt(t.getAttribute('data-w'),10);
-  if(!staffSel||!act||!(w>0)) return;
-  var d=readStaffPlan(state.pym,staffSel);
-  if(!d.acts[act]) d.acts[act]={};
-  d.acts[act][String(w)]=String(t.value==null?'':t.value);
-  d.last=null;
-  saveStaffPlan(state.pym,staffSel,d);
-  refreshStaffPreview();
-  var dn=$('#pStaffDone');
-  if(dn){ dn.hidden=true; dn.innerHTML=''; }
 }
 
 /* ── 1호 이벤트 ── */
@@ -6622,61 +6750,57 @@ function onPlanClick(ev){
   if(ev.target.closest('#posterPrint')){ printPoster(); return true; }
   if(ev.target.closest('#applyPlan')){ applyPlanNow(); return true; }
   if(ev.target.closest('#gotoLog')){ gotoLog(); return true; }
-  /* 선생님별 담당 활동 계획 */
-  if(ev.target.closest('#pStaffAdd')){
-    var snEl=$('#pStaffName');
-    var nid=addStaff(snEl?snEl.value:'');
-    if(snEl) snEl.value='';
-    if(nid){ staffSel=nid; ssSet('stid',nid); staffDelAsk=''; }
-    renderPStaff();
+  /* 활동 등록 · 활동별 주차별 활동 */
+  if(ev.target.closest('#pActAdd')){
+    var anEl=$('#pActName'), anid=addAct(anEl?anEl.value:'');
+    if(anEl) anEl.value='';
+    if(anid){ actSel=anid; actDelAsk=''; renderPAct(); toast('🧩 '+(actById(anid)||{}).name+' 활동을 등록했습니다'); }
+    else renderPAct();
     return true;
   }
-  el=ev.target.closest('[data-staff]');
+  el=ev.target.closest('[data-actsel]');
+  if(el){ actSel=el.getAttribute('data-actsel'); actDelAsk=''; renderPAct(); return true; }
+  el=ev.target.closest('[data-actdel]');
   if(el){
-    staffSel=el.getAttribute('data-staff'); ssSet('stid',staffSel); staffDelAsk='';
-    renderPStaff(); return true;
-  }
-  el=ev.target.closest('[data-sdel]');
-  if(el){
-    var sdid=el.getAttribute('data-sdel');
-    if(staffDelAsk===sdid){
-      delStaffAt(sdid); staffDelAsk='';
-      var rest=getStaff(); staffSel=rest.length?rest[0].id:''; ssSet('stid',staffSel);
+    var adid=el.getAttribute('data-actdel');
+    if(actDelAsk===adid){
+      delAct(adid); actDelAsk='';
+      var arest=getActs(); actSel=arest.length?arest[0].id:'';
+      renderPAct();
+      toast('활동을 목록에서 지웠습니다 · 적어 둔 주차 활동은 남아 있어요');
     }else{
-      staffDelAsk=sdid;
+      actDelAsk=adid;
+      renderPAct();
     }
-    renderPStaff(); return true;
-  }
-  el=ev.target.closest('[data-stact]');
-  if(el){
-    var slab=el.getAttribute('data-stact');
-    var sNow=staffById(staffSel);
-    if(sNow) setStaffAct(staffSel,slab,sNow.acts.indexOf(slab)<0);
-    renderPStaff(); return true;
-  }
-  if(ev.target.closest('#pStaffActAdd')){
-    var caEl=$('#pStaffActName'), caLab=trimS(caEl?caEl.value:'');
-    if(caLab){ setStaffAct(staffSel,caLab,true); if(caEl) caEl.value=''; renderPStaff(); }
     return true;
   }
-  el=ev.target.closest('[data-sscope]');
+  el=ev.target.closest('[data-actper]');
   if(el){
-    var scd=readStaffPlan(state.pym,staffSel);
-    var scv=el.getAttribute('data-sscope');
-    scd.scope=(scv==='all'||groupById(scv))?scv:'all';
-    saveStaffPlan(state.pym,staffSel,scd);
-    renderPStaff(); return true;
+    var apn=parseInt(el.getAttribute('data-actper'),10);
+    if(apn>=1&&apn<=3){ actPeriod=apn; renderPAct(); }
+    return true;
   }
-  if(ev.target.closest('#pStaffRun')){ runStaffPlan(); return true; }
+  el=ev.target.closest('[data-actdow]');
+  if(el){
+    var adn=parseInt(el.getAttribute('data-actdow'),10);
+    if(adn>=1&&adn<=5){ actDows[adn]=actDows[adn]?0:1; renderPAct(); }
+    return true;
+  }
+  el=ev.target.closest('[data-actgo]');
+  if(el){ actRunWeeks([parseInt(el.getAttribute('data-actgo'),10)]); return true; }
+  if(ev.target.closest('#pActRun')){
+    actRunWeeks(weeksOfMonth(state.pym).map(function(w){ return w.n; }));
+    return true;
+  }
   return false;
 }
 function onPlanInput(ev){
   var t=ev.target;
   if(!planDoc||!planScopeOn()) return false;
   if(!t||!t.classList) return false;
-  if(t.classList.contains('sweek')){ onStaffWeekInput(t); return true; }
-  if(t.classList.contains('snm')){ if(staffSel){ renameStaff(staffSel,t.value); renderPStaffChips(); } return true; }
-  if(t.id==='pStaffName') return true;
+  if(t.classList.contains('awin')){ onActWeekInput(t); return true; }
+  if(t.id==='pActRename'){ if(actSel&&renameAct(actSel,t.value)) renderPActChips(); return true; }
+  if(t.id==='pActName') return true;
   if(t.classList.contains('gname')){
     var gid=t.getAttribute('data-gid');
     if(gid){ renameGroup(gid,t.value); renderPGroupChips(); }
@@ -8744,7 +8868,6 @@ function toast(msg){
 var FOLDS={
   gmanage:{card:'pGroupFold', body:'pGroupPanel', head:'pGroupToggle'},
   fixed:{card:'pFixedFold', body:'', head:'foldFixedHead'},
-  staff:{card:'pStaffFold', body:'', head:'foldStaffHead'},
   vmanage:{card:'vManageFold', body:'', head:'foldManageHead'}
 };
 function applyFold(key){
@@ -8801,8 +8924,6 @@ function foldBadges(){
     });
     fb.textContent='월–금 '+n+'항목 · 핵심 '+(core?(core.s+'–'+core.e):'미지정');
   }
-  var sb=$('#pStaffSub');
-  if(sb) sb.textContent=state.pym+' · 선생님 '+getStaff().length+'명';
   var vb=$('#vManageBadge');
   if(vb){
     var list=getVehicles();
@@ -12589,7 +12710,7 @@ function d8CertBlock(s,y,certs,month){
 }
 function d8CertSummary(staff,certs,month,y){
   var t=cert8Tally(staff,certs);
-  if(!t.n) return '<div class="d8empty"><b>등록된 제공인력이 없습니다</b>1호 활동계획에서 선생님을 등록하면 수료증 제출 현황을 함께 셉니다.</div>';
+  if(!t.n) return '<div class="d8empty"><b>등록된 제공인력이 없습니다</b>8호 인력·보험에서 선생님을 등록하면 수료증 제출 현황을 함께 셉니다.</div>';
   var h='<div class="d8certline">'+y+'년 전체 <b>'+t.n+'명</b> 중 상반기 <b>'+t.h1+'명</b> · 하반기 <b>'+t.h2+'명</b> 제출</div>';
   h+='<div class="d8cchips">';
   h+='<span class="'+(t.all1?'ok':(month>=6?'no':''))+'">상반기 '+t.h1+'/'+t.n+(t.all1?' ✅ 전원 제출 · 참고 완료':(month>=6?' · '+(t.n-t.h1)+'명 미제출':' · 6월까지 제출'))+'</span>';
@@ -12846,7 +12967,7 @@ function renderD8(){
   /* ② 안전교육 */
   var yl=$('#d8sYearLbl'); if(yl) yl.textContent=y+'년';
   var lk=$('#d8links'); if(lk) lk.innerHTML=d8LinkBox('both');
-  var cy=$('#d8certYear'); if(cy) cy.textContent=y+'년 · 1호 선생님 '+staff.length+'명';
+  var cy=$('#d8certYear'); if(cy) cy.textContent=y+'년 · 제공인력 '+staff.length+'명';
   var cs=$('#d8certSum'); if(cs) cs.innerHTML=d8CertSummary(staff,certs,month,y);
   var hv=$('#d8halves');
   if(hv){
@@ -12919,12 +13040,12 @@ function renderD8(){
   }
 
   /* ③ 제공인력·보험 */
-  var ss=$('#d8stSub'); if(ss) ss.textContent='1호 선생님 '+staff.length+'명 연동';
+  var ss=$('#d8stSub'); if(ss) ss.textContent='제공인력 '+staff.length+'명 연동';
   var stc=$('#d8stCheckSub'); if(stc) stc.textContent=stRed?('위험 '+stRed):(stYel?('주의 '+stYel):'적합');
   var stlist=$('#d8stlist');
   if(stlist){
     if(!staff.length){
-      stlist.innerHTML='<div class="d8empty"><b>등록된 제공인력이 없습니다</b>1호 활동계획의 <b>선생님별 담당 활동</b>에서 등록하거나 아래에서 이름을 추가하세요.</div>';
+      stlist.innerHTML='<div class="d8empty"><b>등록된 제공인력이 없습니다</b>아래 <b>＋ 인력</b>으로 이름을 넣으면 서약서·보험을 함께 셉니다.</div>';
     }else{
       var sth='';
       staff.forEach(function(s){
@@ -15629,7 +15750,7 @@ function mon7ChkDoc8(ym){
     });
   });
   var staff=getStaff(), docs=getStaffDocs();
-  if(!staff.length){ yel++; items.push({code:'',date:'',txt:'등록된 제공인력이 없습니다 — 1호에서 선생님을 등록해 주세요'}); }
+  if(!staff.length){ yel++; items.push({code:'',date:'',txt:'등록된 제공인력이 없습니다 — 8호 인력·보험에서 선생님을 등록해 주세요'}); }
   staff.forEach(function(s){
     var d=staffDocOf(docs,s.id), r=staffDocState(s,d), nm=s.name||s.id;
     red+=r.red; yel+=r.yellow;
@@ -15945,7 +16066,7 @@ function ccDiag(){
   });
   if(!staff.length){
     common.push({key:'staff',label:'제공인력 서약서·보험 (29호)',level:'red',
-      detail:'등록된 제공인력이 없습니다 — 1호 활동계획에서 선생님을 등록해 주세요',
+      detail:'등록된 제공인력이 없습니다 — 8호 인력·보험에서 선생님을 등록해 주세요',
       go:'docs8|staff',goLabel:'👩‍🏫 8호 인력·보험'});
   }else if(sRed||sYel){
     common.push({key:'staff',label:'제공인력 서약서·보험 (29호)',level:sRed?'red':'yellow',
@@ -16441,7 +16562,7 @@ function d10KeysFallback(){
 function d10KeysFallbackOne(){
   var out=[], seen={};
   function add(k){ if(!k||seen[k]) return; seen[k]=1; if(lsGet(k)!==null) out.push(k); }
-  ['centercfg','codes','groups','staff','staffdoc8','partner8','vehicles','mon7cfg','accident9','staffplan']
+  ['centercfg','codes','groups','staff','staffdoc8','partner8','vehicles','mon7cfg','accident9','staffplan','activities']
     .forEach(function(n){ add(STORE+n); });
   var codes=getCodes().slice();
   ['U01','U02','U03'].forEach(function(c){ if(codes.indexOf(c)<0) codes.push(c); });
@@ -16462,6 +16583,8 @@ function d10KeysFallbackOne(){
         });
       });
       staff.forEach(function(s){ add(STORE+'staffplan.'+ym+'.'+s.id); });
+      add(STORE+'actweek.'+ym);
+      add(STORE+'actlast.'+ym);
     }
   }
   codes.forEach(function(c){
@@ -17695,7 +17818,7 @@ function renderTday(){
 
   var sh='', sf=getStaff();
   if(!sf.length){
-    sh='<span style="font-size:11px;color:var(--ink3)">1호에서 선생님을 등록하면 담당 활동이 여기에 표시됩니다.</span>';
+    sh='<span style="font-size:11px;color:var(--ink3)">8호 인력·보험에서 선생님을 등록하면 여기에 표시됩니다.</span>';
   }else{
     sh='<button class="pill'+(TDAY.stid?'':' on')+'" data-tdstid="">전체</button>';
     sf.forEach(function(s){
@@ -17910,8 +18033,7 @@ function boot(){
   var pg=ssGet('pgid');
   var gs=getGroups();
   planGroup=(pg&&groupById(pg))?pg:gs[0].id;
-  var stid=ssGet('stid');
-  if(stid&&staffById(stid)) staffSel=stid;
+  refreshActLabels();
   planDoc=readPlan(state.pym,planGroup);
   if(state.cat==='today'){ renderMode(); return; }
   renderAll();
