@@ -9362,7 +9362,8 @@ function doSetRole(r,quiet){
    · 해시가 아직 없으면 처음 한 번은 사용자가 직접 정한다. 소스에는 어떤 번호도 들어 있지 않다.
    · 제공인력으로 내려가는 것은 비밀번호 없이 바로, 올라가는 것만 비밀번호를 받는다. */
 var ADM_KEY='adminPinHash', ADM_SALT='wemily:director:v1:', admMode='', admTarget=null;
-function admHasPin(){ return !!String(lsGet(STORE+ADM_KEY)||''); }
+function admStoredHash(){ var h=String(lsGet(STORE+ADM_KEY)||''); return /^[0-9a-f]{64}$/.test(h)?h:''; }
+function admHasPin(){ return !!admStoredHash(); }
 /* 순수 JS SHA-256 (파일로 열어도·오프라인에서도 동작하도록 crypto.subtle에 기대지 않는다) */
 function sha256Hex(msg){
   msg=String(msg);
@@ -9449,7 +9450,7 @@ function adminGateSubmit(){
     return true;
   }
   if(!pin){ admMsgSet('비밀번호를 입력해 주세요.'); return false; }
-  if(admHash(pin)!==admHasPin()){
+  if(admHash(pin)!==admStoredHash()){
     admMsgSet('비밀번호가 맞지 않습니다. 다시 입력해 주세요.');
     if(p1) p1.value='';
     try{ if(p1) p1.focus(); }catch(e){}
