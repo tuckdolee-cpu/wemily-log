@@ -14,6 +14,7 @@ import functools
 import http.server
 import json
 import os
+import re
 import socketserver
 import sys
 import threading
@@ -80,9 +81,10 @@ def page_run(url, mini, vw, vh):
 
         ck(not errs, tag + ' · 콘솔/페이지 오류 0건', errs[:3])
         ck(not bad, tag + ' · 404·네트워크 실패 0건', bad[:4])
-        ck(not [u for u in seen if u.startswith('http') and '127.0.0.1' not in u and 'localhost' not in u
-                and 'script.google.com' not in u],
-           tag + ' · 외부 요청 0건', [u for u in seen if u.startswith('http')][:4])
+        origin = re.match(r'https?://[^/]+', url).group(0)
+        outside = [u for u in seen if u.startswith('http') and not u.startswith(origin)
+                   and 'script.google.com' not in u]
+        ck(not outside, tag + ' · 외부 요청 0건(자기 서버 밖)', outside[:4])
 
         def click(sel):
             return pg.evaluate("s=>{const e=document.querySelector(s); if(!e) return false; e.click(); return true;}", sel)
