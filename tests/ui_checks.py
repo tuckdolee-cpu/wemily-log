@@ -10,6 +10,7 @@ tests/diff_old_new.py 가 맡는다.
   python3 tests/ui_checks.py --url https://tuckdolee-cpu.github.io/wemily-log/   # 라이브 점검
 """
 import argparse
+import random
 import functools
 import http.server
 import json
@@ -41,6 +42,9 @@ SCREENS = [
 ]
 BOSS_SCREENS = [('mon7', '[data-ptab="mon7"]'), ('docs8', '[data-ptab="docs8"]'),
                 ('docs9', '[data-ptab="docs9"]'), ('d10', '[data-ptab="d10"]')]
+
+# 테스트가 처음 만드는 더미 비밀번호 — 실행마다 새로 만든다(저장소에 실제 PIN 을 남기지 않음)
+TEST_PIN = str(random.randint(1000, 9999))
 
 fails, passes = [], []
 
@@ -106,7 +110,7 @@ def page_run(url, mini, vw, vh):
             click('[data-prole="boss"]'); pg.wait_for_timeout(400)
             ck(pg.evaluate("()=>{const g=document.getElementById('admGate');return !!(g&&!g.hidden)}"),
                tag + ' · 전담관리 비밀번호 창이 뜬다')
-            pg.fill('#admPin', '2580'); pg.fill('#admPin2', '2580'); pg.click('#admOk'); pg.wait_for_timeout(600)
+            pg.fill('#admPin', TEST_PIN); pg.fill('#admPin2', TEST_PIN); pg.click('#admOk'); pg.wait_for_timeout(600)
             ck(pg.evaluate("()=>{const g=document.getElementById('admGate');return !!(g&&g.hidden)}"),
                tag + ' · 비밀번호 입력 후 열린다')
 

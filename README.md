@@ -97,12 +97,19 @@ wemily-log/
 │   ├── evaluation.js       5호 월말평가 · 학부모 알림장
 │   ├── documents.js        3·4·6·7·8·9·10호 · 센터 초기 설정 · 서식 제13호 · 출력 · 앱 시작(boot)
 │   └── sync.js             서버 동기화 계층 (Apps Script /exec · PIN 잠금 화면)
+├── gas/
+│   └── Code.gs             구글 시트(kv_store) 미러 서버 — Apps Script (PIN·시트ID는 플레이스홀더)
 ├── scripts/
-│   └── build_single.py     피클 미니앱용 단일 HTML 합본 생성
-└── tests/
-    ├── ui_checks.py        화면이 뜨고 오류·가로 넘침이 없는지 점검 (Playwright)
-    └── diff_old_new.py     리팩토링 전 파일과 화면·저장값 1:1 비교 (Playwright)
-```
+│   ├── build_single.py     피클 미니앱용 단일 HTML 합본 생성
+│   └── check_public_safety.py  공개 저장소 반입 금지 문자열(개인정보·비밀값) 스캔
+├── tests/
+│   ├── ui_checks.py            화면·오류·가로 넘침 점검 (Playwright)
+│   ├── test_docs_1_10.py       1호~10호 입력→저장 경로 (Playwright)
+│   ├── test_mode_separation.py 주간/방과후 저장소 분리 (Playwright)
+│   ├── test_gas.py             Apps Script 서버 동작 (quickjs)
+│   └── diff_old_new.py         리팩토링 전후 1:1 비교 (개발용)
+├── HANDOVER.md             개발 인수인계 문서(구조·저장 키·서버 API·알려진 문제)
+└── README.md
 
 - 불러오는 순서: `storage → calculator → auth → plan → log → evaluation → documents → sync`.
   앱 시작(`boot()`)은 로드 순서상 마지막 앱 모듈인 `documents.js` 끝에서 한 번 부릅니다.
@@ -116,8 +123,14 @@ wemily-log/
 python3 tests/ui_checks.py            # 웹앱 점검 (모바일 390×844 · PC 1280×800)
 python3 tests/ui_checks.py --mini     # 미니앱 단일 파일 점검
 python3 tests/ui_checks.py --url https://tuckdolee-cpu.github.io/wemily-log/   # 라이브 점검
+python3 tests/test_docs_1_10.py       # 1호~10호 입력·저장 경로
+python3 tests/test_mode_separation.py # 🌞 주간 / 🎒 방과후 저장값 분리
+python3 tests/test_gas.py             # gas/Code.gs 서버 동작
 python3 scripts/build_single.py --check   # 미니앱 파일이 소스와 같은지 확인
+python3 scripts/check_public_safety.py    # 공개 저장소 반입 금지 문자열 스캔
 ```
+
+서버 연동 방법과 저장 키 전체 목록은 [HANDOVER.md](HANDOVER.md) 에 정리해 두었습니다.
 
 ## 문제 해결
 

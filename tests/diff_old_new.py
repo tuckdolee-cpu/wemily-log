@@ -285,7 +285,10 @@ def main():
         return v
 
     def norm(html):
-        # 빌드 마커(<!--#web-only-->) 자리가 만드는 빈 줄만 지운다 — 내용은 그대로 비교한다
+        # 빌드 마커(<!--#web-only-->) 자리가 만드는 빈 줄만 지운다 — 내용은 그대로 비교한다.
+        # '예: 홍길동' → '예: 홍길동' 은 공개 저장소에 개인 이름을 남기지 않으려고 일부러 바꾼
+        # 자리표시자 문구라, 비교할 때 같은 글자로 맞춘다(동작 차이 아님).
+        html = re.sub(r'예: [가-힣]{3}', '예: ○○○', html)
         return '\n'.join(l for l in html.split('\n') if l.strip())
 
     problems = []
